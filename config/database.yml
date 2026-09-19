@@ -82,12 +82,15 @@ production:
   primary: &primary_production
     <<: *default
     url: <%= ENV["DATABASE_URL"] %>
+  # Cache, queue and cable share the primary database (Railway exposes a single
+  # DATABASE_URL). Their tables are created by a regular migration on the primary,
+  # so Rails must not try to create, load or migrate them as separate databases.
   cache:
     <<: *primary_production
-    migrations_paths: db/cache_migrate
+    database_tasks: false
   queue:
     <<: *primary_production
-    migrations_paths: db/queue_migrate
+    database_tasks: false
   cable:
     <<: *primary_production
-    migrations_paths: db/cable_migrate
+    database_tasks: false

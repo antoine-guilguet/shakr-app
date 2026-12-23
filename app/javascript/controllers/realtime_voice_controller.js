@@ -267,7 +267,7 @@ export default class extends Controller {
       }
     }
 
-    const found = name === "recipes_search" && result.found
+    const found = ["recipes_search", "get_recipe"].includes(name) && result.found
     const updated = name === "update_recipe" && result.ok
     if (!found && !updated) return null
 

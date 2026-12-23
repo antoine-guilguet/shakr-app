@@ -4,7 +4,7 @@ module Tools
 
     def description
       "Save the user's private note or feedback on an existing recipe they can see. " \
-        "Use recipe_id from a recent recipes_search, save_recipe or update_recipe result."
+        "Use recipe_id from a recent recipes_search, get_recipe, save_recipe or update_recipe result."
     end
 
     def parameters_schema

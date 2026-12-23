@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
 module Recipes
-  # Full-text search with optional trigram fallback on recipe name. Expects +relation+
-  # to already enforce visibility (public / private / any).
+  # Full-text search with trigram fallback on recipe name. Returns the best matches first.
+  # Expects +relation+ to already enforce visibility (public / private / any).
   class Search
     FTS_CONFIG = "simple"
     SIMILARITY_THRESHOLD = 0.25
+    DEFAULT_LIMIT = 4
 
     INGREDIENT_JOIN_SQL = <<~SQL.squish.freeze
       LEFT JOIN (
@@ -16,67 +17,44 @@ module Recipes
       ) ing_agg ON ing_agg.recipe_id = recipes.id
     SQL
 
-    def self.call(relation:, query:)
-      new(relation:, query:).call
+    DOCUMENT_SQL = "(recipes.search_vector || to_tsvector('#{FTS_CONFIG}', coalesce(ing_agg.ingredient_text, '')))".freeze
+
+    def self.call(relation:, query:, limit: DEFAULT_LIMIT)
+      new(relation:, query:, limit:).call
     end
 
-    def initialize(relation:, query:)
-      @relation = relation
+    def initialize(relation:, query:, limit: DEFAULT_LIMIT)
+      # Scope by allowed ids so ranking never conflicts with the relation's own SELECT or ORDER.
+      @scope = Recipe.where(id: relation.unscope(:order).select(:id)).limit(limit)
       @query = query.to_s.strip
     end
 
     def call
-      return nil if @query.blank?
+      return [] if @query.blank?
 
-      # Scope by allowed ids so we can ORDER BY rank without DISTINCT-on-SELECT conflicts.
-      scoped = Recipe.where(id: @relation.unscope(:order).select(:id))
-
-      combined_sql = "(recipes.search_vector || to_tsvector('#{FTS_CONFIG}', coalesce(ing_agg.ingredient_text, '')))"
-
-      recipe = scoped
-        .joins(INGREDIENT_JOIN_SQL)
-        .where(
-          "#{combined_sql} @@ plainto_tsquery(?, ?)",
-          FTS_CONFIG,
-          @query
-        )
-        .order(rank_order_sql(combined_sql))
-        .first
-
-      return recipe if recipe
-
-      trigram_fallback
+      full_text_matches.presence || similar_names
     end
 
     private
 
-    def rank_order_sql(combined_sql)
-      # Use sanitize_sql_array so Brakeman can see the user input is quoted.
-      sql = Recipe.sanitize_sql_array(
-        [
-          "ts_rank_cd(#{combined_sql}, plainto_tsquery(?, ?)) DESC, recipes.updated_at DESC",
-          FTS_CONFIG,
-          @query
-        ]
-      )
-      Arel.sql(sql)
+    def full_text_matches
+      @scope
+        .joins(INGREDIENT_JOIN_SQL)
+        .where("#{DOCUMENT_SQL} @@ plainto_tsquery(?, ?)", FTS_CONFIG, @query)
+        .order(sanitized_order("ts_rank_cd(#{DOCUMENT_SQL}, plainto_tsquery(?, ?))", FTS_CONFIG, @query))
+        .to_a
     end
 
-    def trigram_fallback
-      scoped = Recipe.where(id: @relation.unscope(:order).select(:id))
+    def similar_names
+      @scope
+        .where("similarity(lower(recipes.name::text), lower(?)) > ?", @query, SIMILARITY_THRESHOLD)
+        .order(sanitized_order("similarity(lower(recipes.name::text), lower(?))", @query))
+        .to_a
+    end
 
-      where_sql = Recipe.sanitize_sql_array(
-        [ "similarity(lower(recipes.name::text), lower(?)) > ?", @query, SIMILARITY_THRESHOLD ]
-      )
-      order_sql = Recipe.sanitize_sql_array(
-        [ "similarity(lower(recipes.name::text), lower(?)) DESC, recipes.updated_at DESC", @query ]
-      )
-
-      scoped
-        .joins(INGREDIENT_JOIN_SQL)
-        .where(where_sql)
-        .order(Arel.sql(order_sql))
-        .first
+    # Best score first, then most recent. sanitize_sql_array quotes the user input.
+    def sanitized_order(score_sql, *binds)
+      Arel.sql(Recipe.sanitize_sql_array([ "#{score_sql} DESC, recipes.updated_at DESC, recipes.id DESC", *binds ]))
     end
   end
 end

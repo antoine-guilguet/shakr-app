@@ -5,7 +5,9 @@ module Tools
     def name = "recipes_search"
 
     def description
-      "Search the Shakr recipes database and return one best matching recipe the user is allowed to see."
+      "Search the Shakr recipes database among recipes the user is allowed to see. " \
+        "Returns the best match in full, with the user's own notes, plus a short list of other_matches. " \
+        "Open one of those with get_recipe."
     end
 
     def parameters_schema
@@ -31,16 +33,24 @@ module Tools
       query = input.fetch("query", "").to_s.strip
       raise Error, "query is required" if query.blank?
 
-      recipe = Recipes::Search.call(
+      best, *others = Recipes::Search.call(
         relation: recipes_for(user:, visibility: input["visibility"].to_s.strip.downcase),
         query: Recipes::QueryNormalizer.call(query)
       )
-      return { found: false } unless recipe
+      return { found: false } unless best
 
-      { found: true, recipe: recipe_card_payload(recipe) }
+      {
+        found: true,
+        recipe: recipe_with_notes_payload(best, user:),
+        other_matches: others.map { |recipe| recipe_summary(recipe) }
+      }
     end
 
     private
+
+    def recipe_summary(recipe)
+      { id: recipe.id, name: recipe.name, description: recipe.description.to_s, tags: recipe.tags }
+    end
 
     # Unknown or missing visibility falls back to everything the user can see.
     def recipes_for(user:, visibility:)

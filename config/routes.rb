@@ -3,7 +3,9 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
-  resources :recipes
+  resources :recipes do
+    resources :notes, only: :destroy, controller: "recipe_notes"
+  end
   resources :realtime_sessions, only: :create
   namespace :agent do
     post "tools/:name", to: "tools#create", as: :tool

@@ -7,6 +7,7 @@ class Recipe < ApplicationRecord
 
   has_many :recipe_ingredients, -> { order(:position) }, dependent: :destroy, inverse_of: :recipe
   has_many :ingredients, through: :recipe_ingredients
+  has_many :recipe_notes, dependent: :destroy
 
   accepts_nested_attributes_for :recipe_ingredients,
     allow_destroy: true,

@@ -11,6 +11,7 @@
 @import "./components/auth.css";
 @import "./components/ai-recipe.css";
 @import "./components/recipe-detail.css";
+@import "./components/recipe-notes.css";
 @import "./components/recipes-index.css";
 @import "./components/voice-lab.css";
 @import "./components/voice-agent-fab.css";

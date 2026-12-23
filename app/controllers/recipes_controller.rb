@@ -34,6 +34,10 @@ class RecipesController < ApplicationController
   end
 
   def show
+    return unless user_signed_in?
+
+    @notes = @recipe.recipe_notes.where(user: current_user).newest_first.to_a
+    @tab = params[:tab] == "notes" ? "notes" : "recipe"
   end
 
   def edit

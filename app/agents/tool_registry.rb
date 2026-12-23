@@ -21,6 +21,7 @@ class ToolRegistry
       r.register(Tools::CreateAiRecipeTool.new)
       r.register(Tools::SaveRecipeTool.new)
       r.register(Tools::UpdateRecipeTool.new)
+      r.register(Tools::AddRecipeNoteTool.new)
       r.register(Tools::UiStateUpdateTool.new)
     end
   end

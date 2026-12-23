@@ -2,11 +2,11 @@ class VoiceError extends Error {}
 
 // Owns the WebRTC connection to OpenAI Realtime and the tool-call loop. Knows nothing about the UI.
 //
-// Handlers: onPhase("connecting" | "listening" | "thinking" | "speaking"), onHeard(text),
+// Handlers: onPhase("connecting" | "listening" | "thinking" | "speaking"), onSpeechStart(), onHeard(text),
 // onToolResult(name, result), onEnd(errorMessage | null).
 export class VoiceSession {
-  constructor({ sessionUrl, csrfToken, onPhase, onHeard, onToolResult, onEnd }) {
-    Object.assign(this, { sessionUrl, csrfToken, onPhase, onHeard, onToolResult, onEnd })
+  constructor({ sessionUrl, csrfToken, onPhase, onSpeechStart, onHeard, onToolResult, onEnd }) {
+    Object.assign(this, { sessionUrl, csrfToken, onPhase, onSpeechStart, onHeard, onToolResult, onEnd })
     this.closed = false
     this.queue = []
     this.responding = false
@@ -130,6 +130,9 @@ export class VoiceSession {
     if (this.closed) return
 
     switch (event.type) {
+      case "input_audio_buffer.speech_started":
+        this.onSpeechStart()
+        break
       case "response.created":
         this.responding = true
         this.onPhase("thinking")

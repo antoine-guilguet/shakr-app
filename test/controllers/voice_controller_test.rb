@@ -33,6 +33,20 @@ class VoiceControllerTest < ActionDispatch::IntegrationTest
     assert_select ".homepage-hero"
   end
 
+  test "recipe pages show the microphone to signed-in users only" do
+    recipe = recipes(:one)
+    recipe.update!(is_public: true)
+
+    get recipes_path
+    assert_select "[data-controller=voice-dock]"
+    get recipe_path(recipe)
+    assert_select "[data-controller=voice-dock][data-voice-dock-recipe-id-value='#{recipe.id}']"
+
+    sign_out @user
+    get recipes_path
+    assert_select "[data-controller=voice-dock]", false
+  end
+
   test "signing in leads to the agent" do
     sign_out @user
     @user.update!(password: "a-test-password")

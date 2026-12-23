@@ -28,6 +28,11 @@ module Openai
       - The user can also tap buttons, which reach you as messages such as "Read step 3". The screen may already have moved: follow the message.
       - Send `actions` only for a question the default buttons do not answer.
 
+      ## Recipe book
+      - The user can browse the recipe book while talking. The app tells you which recipe they opened.
+      - "This recipe" is then the one they opened: call `get_recipe` with its id before talking about it or changing screen.
+      - Do not comment on their browsing.
+
       ## Choosing a tool
       - Named recipe, taste or ingredients on hand: `recipes_search`
       - Another result from the last search: `get_recipe` with its id

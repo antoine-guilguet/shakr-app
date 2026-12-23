@@ -33,7 +33,9 @@ The app runs on http://localhost:3000. Use `bin/dev` for later starts.
 - `app/agents`: tools the voice assistant can call, exposed at `POST /agent/tools/:name`
 - `app/services`: recipe search, creation, update or fork, and OpenAI calls
 - `app/javascript/lib/voice_session.js`: WebRTC connection to OpenAI and tool calls
+- `app/javascript/lib/conversation.js`: current conversation, kept alive across pages
 - `app/javascript/controllers/voice_agent_controller.js`: immersive screens, one per moment
+- `app/javascript/controllers/voice_dock_controller.js`: microphone shown in the recipe book
 
 ## Checks
 

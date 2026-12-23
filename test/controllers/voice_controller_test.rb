@@ -9,18 +9,34 @@ class VoiceControllerTest < ActionDispatch::IntegrationTest
   test "show returns success" do
     get voice_path
     assert_response :success
-    assert_match(/data-realtime-voice-autostart-value="false"/, response.body)
+    assert_match(/data-voice-agent-autostart-value="false"/, response.body)
   end
 
   test "show with autostart sets autostart data attribute" do
     get voice_path(autostart: 1)
     assert_response :success
-    assert_match(/data-realtime-voice-autostart-value="true"/, response.body)
+    assert_match(/data-voice-agent-autostart-value="true"/, response.body)
   end
 
   test "show requires authentication" do
     sign_out @user
     get voice_path
     assert_redirected_to new_user_session_path
+  end
+
+  test "root shows the agent when signed in and the marketing page otherwise" do
+    get root_path
+    assert_select "[data-controller=voice-agent]"
+
+    sign_out @user
+    get root_path
+    assert_select ".homepage-hero"
+  end
+
+  test "signing in leads to the agent" do
+    sign_out @user
+    @user.update!(password: "a-test-password")
+    post user_session_path, params: { user: { email: @user.email, password: "a-test-password" } }
+    assert_redirected_to root_path
   end
 end

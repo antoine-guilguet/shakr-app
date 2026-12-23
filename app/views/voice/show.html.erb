@@ -1,88 +1,75 @@
-<div class="voice-lab voice-lab--voice-fab">
-  <section
-    data-controller="realtime-voice"
-    data-realtime-voice-session-url-value="<%= realtime_sessions_path %>"
-    data-realtime-voice-autostart-value="<%= @voice_autostart ? "true" : "false" %>"
-    aria-label="Realtime voice session"
-  >
-    <div class="voice-ui">
-      <section class="voice-ui-section" data-realtime-voice-target="summarySection">
-        <h2 class="voice-ui-section__title">What Shakr understood</h2>
-        <p class="voice-ui-summary" data-realtime-voice-target="summary" aria-live="polite"></p>
-      </section>
+<% content_for :full_bleed, true %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
 
-      <section class="voice-ui-section" data-realtime-voice-target="recipeSection">
-        <h2 class="voice-ui-section__title">Suggestion</h2>
-        <div class="voice-ui-recipe">
-          <div class="voice-recipe-card" data-realtime-voice-target="recipeCard">
-            <div class="voice-recipe-card__slider" aria-hidden="false">
-              <div
-                class="voice-recipe-card__track"
-                data-realtime-voice-target="recipeTrack"
-                role="region"
-                aria-label="Recipe details"
-              >
-                <article class="voice-recipe-card__slide" aria-label="Overview">
-                  <header class="voice-recipe-card__title">
-                    <h3 class="voice-recipe-card__name" data-realtime-voice-target="recipeName"></h3>
-                    <a class="voice-recipe-card__link" data-realtime-voice-target="recipeLink" hidden></a>
-                    <span class="voice-recipe-card__badge" data-realtime-voice-target="recipeBadge" hidden></span>
-                  </header>
+<main
+  class="agent"
+  data-controller="voice-agent"
+  data-voice-agent-session-url-value="<%= realtime_sessions_path %>"
+  data-voice-agent-autostart-value="<%= @voice_autostart %>"
+  data-action="touchstart->voice-agent#touchStart:passive touchend->voice-agent#touchEnd:passive"
+>
+  <header class="agent-context">
+    <span data-field="context"></span>
+    <span data-field="progress"></span>
+  </header>
 
-                  <p class="voice-recipe-card__desc" data-realtime-voice-target="recipeDescription" hidden></p>
+  <div class="agent-stage">
+    <section class="agent-screen" data-voice-agent-target="screen" data-screen="home">
+      <h1 class="agent-title">What are we <em>shaking</em> tonight?</h1>
+    </section>
 
-                  <h4 class="voice-recipe-card__section">Ingredients</h4>
-                  <ul class="voice-recipe-card__list voice-recipe-card__list--ingredients" data-realtime-voice-target="recipeIngredients"></ul>
-                  <p class="voice-recipe-card__empty-hint" data-realtime-voice-target="recipeIngredientsHint" hidden>
-                    Ingredients will appear here when available — ask aloud for details.
-                  </p>
-                </article>
+    <section class="agent-screen" data-voice-agent-target="screen" data-screen="recipe" hidden>
+      <span class="agent-badge" data-field="badge"></span>
+      <h1 class="agent-title" data-field="name"></h1>
+      <p class="agent-support" data-field="description"></p>
+    </section>
 
-                <article class="voice-recipe-card__slide" aria-label="Steps">
-                  <h4 class="voice-recipe-card__section">Guiding steps</h4>
-                  <ol class="voice-recipe-card__list voice-recipe-card__steps voice-recipe-card__steps--fancy" data-realtime-voice-target="recipeSteps"></ol>
-                  <p class="voice-recipe-card__empty-hint" data-realtime-voice-target="recipeStepsHint" hidden>
-                    I can guide you through the steps by voice — use “show the recipe” or ask me to walk through it.
-                  </p>
-                </article>
-              </div>
-            </div>
+    <section class="agent-screen" data-voice-agent-target="screen" data-screen="ingredients" hidden>
+      <h1 class="sr-only">Ingredients</h1>
+      <ul class="agent-ingredients" data-voice-agent-target="ingredients"></ul>
+      <p class="agent-support" data-field="adjusted"></p>
+    </section>
 
-            <div class="voice-recipe-card__slider-controls">
-              <button
-                type="button"
-                class="voice-recipe-card__slider-btn"
-                data-action="click->realtime-voice#prevRecipeSlide"
-                data-realtime-voice-target="recipePrevBtn"
-                aria-label="Previous slide"
-              >
-                Prev
-              </button>
+    <section class="agent-screen" data-voice-agent-target="screen" data-screen="step" hidden>
+      <h1 class="agent-title agent-title--step" data-field="step"></h1>
+      <p class="agent-support" data-field="nextStep"></p>
+    </section>
 
-              <span class="voice-recipe-card__slider-indicator" data-realtime-voice-target="recipeIndicator" aria-live="polite"></span>
+    <section class="agent-screen" data-voice-agent-target="screen" data-screen="note" hidden>
+      <p class="agent-support" data-field="noteTitle"></p>
+      <h1 class="agent-title agent-title--step" data-field="noteBody"></h1>
+      <p class="agent-rating" data-field="noteRating"></p>
+    </section>
 
-              <button
-                type="button"
-                class="voice-recipe-card__slider-btn"
-                data-action="click->realtime-voice#nextRecipeSlide"
-                data-realtime-voice-target="recipeNextBtn"
-                aria-label="Next slide"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+    <section class="agent-screen" data-voice-agent-target="screen" data-screen="finish" hidden>
+      <h1 class="agent-title">How <em>was</em> it?</h1>
+      <p class="agent-support">Tell Shakr what to remember for next time.</p>
+    </section>
+  </div>
 
-      <section class="voice-ui-section" data-realtime-voice-target="actionsSection">
-        <h2 class="voice-ui-section__title">Suggested actions</h2>
-        <div class="voice-ui-actions" data-realtime-voice-target="actions"></div>
-      </section>
+  <div class="agent-dock">
+    <p class="agent-heard" data-field="heard" hidden></p>
+    <div class="agent-actions" data-voice-agent-target="actions"></div>
+
+    <button type="button" class="agent-mic" data-voice-agent-target="mic" data-action="voice-agent#toggle" data-phase="idle" aria-label="Talk to Shakr">
+      <svg class="agent-mic-talk" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7" /></svg>
+      <svg class="agent-mic-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" /></svg>
+    </button>
+    <p class="agent-status" data-voice-agent-target="status" role="status">Tap and talk</p>
+
+    <button type="button" class="agent-sheet-hint" data-voice-agent-target="sheetHint" data-action="voice-agent#openSheet" hidden>
+      Swipe up for ingredients
+    </button>
+  </div>
+
+  <dialog class="agent-sheet" data-voice-agent-target="sheet" data-action="click->voice-agent#closeSheetOnBackdrop" aria-label="Ingredients">
+    <div class="agent-sheet-body">
+      <h2 class="agent-sheet-title" data-field="name"></h2>
+      <p class="agent-support" data-field="adjusted"></p>
+      <ul class="agent-ingredients" data-voice-agent-target="ingredients"></ul>
+      <button type="button" class="agent-action" data-action="voice-agent#closeSheet">Close</button>
     </div>
-
-    <%= render "shared/voice_agent_fab", mode: :button %>
-
-    <p class="voice-lab-status sr-only" data-realtime-voice-target="status" role="status" aria-live="polite"></p>
-  </section>
-</div>
+  </dialog>
+</main>

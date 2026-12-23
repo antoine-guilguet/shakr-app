@@ -23,6 +23,18 @@
     color: var(--shakr-amber);
   }
 
+  .navbar-link {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--shakr-cream-dark);
+    text-decoration: none;
+  }
+
+  .navbar-link:hover {
+    color: var(--shakr-amber-light);
+  }
+
   .navbar-left {
     min-width: 0;
   }

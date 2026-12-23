@@ -1,0 +1,188 @@
+class VoiceError extends Error {}
+
+// Owns the WebRTC connection to OpenAI Realtime and the tool-call loop. Knows nothing about the UI.
+//
+// Handlers: onPhase("connecting" | "listening" | "thinking" | "speaking"), onHeard(text),
+// onToolResult(name, result), onEnd(errorMessage | null).
+export class VoiceSession {
+  constructor({ sessionUrl, csrfToken, onPhase, onHeard, onToolResult, onEnd }) {
+    Object.assign(this, { sessionUrl, csrfToken, onPhase, onHeard, onToolResult, onEnd })
+    this.closed = false
+    this.queue = []
+    this.responding = false
+    this.speaking = false
+  }
+
+  async start() {
+    this.onPhase("connecting")
+    try {
+      await this.connect()
+    } catch (error) {
+      if (!(error instanceof VoiceError)) console.error("[voice]", error)
+      this.end(error instanceof VoiceError ? error.message : "Couldn't connect. Try again.")
+    }
+  }
+
+  // Sends a message as the user, interrupting the agent if it is talking.
+  say(text) {
+    if (this.responding) this.send({ type: "response.cancel" })
+    if (this.speaking) this.send({ type: "output_audio_buffer.clear" })
+    this.addMessage(text)
+    this.send({ type: "response.create" })
+  }
+
+  // Adds context to the conversation without asking for an answer.
+  addMessage(text) {
+    this.send({
+      type: "conversation.item.create",
+      item: { type: "message", role: "user", content: [{ type: "input_text", text }] }
+    })
+  }
+
+  end(errorMessage = null) {
+    if (this.closed) return
+    this.closed = true
+    this.channel?.close()
+    this.stream?.getTracks().forEach((track) => track.stop())
+    this.peer?.close()
+    if (this.audio) this.audio.srcObject = null
+    this.onEnd(errorMessage)
+  }
+
+  async connect() {
+    const stream = await this.openMicrophone()
+    if (this.closed) return stream.getTracks().forEach((track) => track.stop())
+    this.stream = stream
+
+    const { ephemeral_key: key, realtime_calls_url: url } = await this.createSession()
+    if (this.closed) return
+
+    this.audio = new Audio()
+    this.audio.autoplay = true
+    this.peer = new RTCPeerConnection()
+    this.peer.ontrack = (event) => { this.audio.srcObject = event.streams[0] }
+    this.peer.onconnectionstatechange = () => {
+      if (this.peer.connectionState === "failed") this.end("Connection lost. Tap to start again.")
+    }
+    stream.getTracks().forEach((track) => this.peer.addTrack(track, stream))
+
+    this.channel = this.peer.createDataChannel("oai-events")
+    this.channel.addEventListener("open", () => this.flush())
+    this.channel.addEventListener("close", () => this.end("The conversation ended. Tap to start again."))
+    this.channel.addEventListener("message", (event) => this.handleEvent(JSON.parse(event.data)))
+
+    const offer = await this.peer.createOffer()
+    await this.peer.setLocalDescription(offer)
+    const response = await fetch(url, {
+      method: "POST",
+      body: offer.sdp,
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/sdp" }
+    })
+    if (this.closed) return
+    if (!response.ok) throw new VoiceError("The voice service refused the connection. Try again.")
+
+    const sdp = await response.text()
+    if (!this.closed) await this.peer.setRemoteDescription({ type: "answer", sdp })
+  }
+
+  async openMicrophone() {
+    if (!navigator.mediaDevices) throw new VoiceError("This browser can't use the microphone.")
+    try {
+      return await navigator.mediaDevices.getUserMedia({ audio: true })
+    } catch (error) {
+      throw new VoiceError(
+        error.name === "NotFoundError"
+          ? "No microphone found. Plug one in and try again."
+          : "Shakr can't hear you. Allow the microphone in your browser settings, then try again."
+      )
+    }
+  }
+
+  async createSession() {
+    const response = await this.post(this.sessionUrl)
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok || !data.ephemeral_key) throw new VoiceError(data.error || "Couldn't start the voice session. Try again.")
+    return data
+  }
+
+  post(url, body) {
+    return fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json", "Content-Type": "application/json", "X-CSRF-Token": this.csrfToken },
+      body: JSON.stringify(body || {})
+    })
+  }
+
+  // Messages sent before the channel opens are kept and delivered in order.
+  send(payload) {
+    if (this.closed) return
+    if (this.channel?.readyState === "open") this.channel.send(JSON.stringify(payload))
+    else this.queue.push(payload)
+  }
+
+  flush() {
+    this.onPhase("listening")
+    this.queue.splice(0).forEach((payload) => this.send(payload))
+  }
+
+  handleEvent(event) {
+    if (this.closed) return
+
+    switch (event.type) {
+      case "response.created":
+        this.responding = true
+        this.onPhase("thinking")
+        break
+      case "output_audio_buffer.started":
+        this.speaking = true
+        this.onPhase("speaking")
+        break
+      case "output_audio_buffer.stopped":
+      case "output_audio_buffer.cleared":
+        this.speaking = false
+        this.onPhase(this.responding ? "thinking" : "listening")
+        break
+      case "conversation.item.input_audio_transcription.completed":
+        if (event.transcript?.trim()) this.onHeard(event.transcript.trim())
+        break
+      case "response.done":
+        this.responding = false
+        this.finishResponse(event.response)
+        break
+      case "error":
+        console.warn("[voice]", event.error)
+    }
+  }
+
+  async finishResponse(response) {
+    const output = response?.output || []
+    const calls = output.filter((item) => item.type === "function_call" && item.status !== "incomplete")
+    if (response?.status === "failed") console.warn("[voice] response failed", response.status_details)
+
+    // A screen update that came with speech needs no follow-up, or the agent would talk twice.
+    const spoke = output.some((item) => item.type === "message")
+    const needsAnswer = calls.some((call) => call.name !== "ui_state_update" || !spoke)
+
+    if (!needsAnswer && !this.speaking) this.onPhase("listening")
+    await Promise.all(calls.map((call) => this.runTool(call)))
+    if (needsAnswer && !this.responding) this.send({ type: "response.create" })
+  }
+
+  async runTool({ name, call_id, arguments: json }) {
+    let result
+    try {
+      const response = await this.post(`/agent/tools/${encodeURIComponent(name)}`, JSON.parse(json || "{}"))
+      result = await response.json()
+    } catch {
+      result = { error: "Tool request failed." }
+    }
+    if (this.closed) return
+
+    this.onToolResult(name, result)
+    this.send({
+      type: "conversation.item.create",
+      item: { type: "function_call_output", call_id, output: JSON.stringify(result) }
+    })
+  }
+}

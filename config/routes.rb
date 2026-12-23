@@ -13,5 +13,9 @@ Rails.application.routes.draw do
   get "voice", to: "voice#show", as: :voice
   get "home", to: "home#index"
 
+  # Signed-in users land on the voice agent, everyone else on the marketing page.
+  authenticated :user do
+    root "voice#show", as: :authenticated_root
+  end
   root "home#index"
 end

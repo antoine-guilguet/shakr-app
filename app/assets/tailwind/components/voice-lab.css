@@ -5,27 +5,6 @@
     padding: var(--section-pad-y) 0 1rem;
   }
 
-  .voice-lab-header {
-    margin-bottom: 2.5rem;
-  }
-
-  .voice-lab-title {
-    margin: 0 0 1rem;
-    font-family: "Cormorant Garamond", serif;
-    font-size: 2rem;
-    font-weight: 300;
-    font-style: italic;
-    color: var(--shakr-cream);
-  }
-
-  .voice-lab-lede {
-    margin: 0;
-    font-size: 0.78rem;
-    line-height: 1.85;
-    letter-spacing: 0.04em;
-    color: var(--shakr-text-muted);
-  }
-
   .voice-ui {
     display: grid;
     gap: 0.9rem;
@@ -302,12 +281,6 @@
     padding-left: 1.25rem;
   }
 
-  .voice-lab-button {
-    width: 100%;
-    justify-content: center;
-    min-height: 3rem;
-  }
-
   .voice-lab-status {
     margin: 1.25rem 0 0;
     min-height: 1.25rem;
@@ -319,22 +292,6 @@
 
   .voice-lab-status:empty {
     display: none;
-  }
-
-  .voice-lab-back {
-    margin: 2.5rem 0 0;
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .voice-lab-back a {
-    color: var(--shakr-amber);
-    text-decoration: none;
-  }
-
-  .voice-lab-back a:hover {
-    text-decoration: underline;
   }
 
   @media (min-width: 48rem) {

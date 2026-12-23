@@ -1,24 +1,44 @@
-# README
+# Shakr
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+AI cocktail companion: find, create and save cocktail recipes, by voice or by hand.
 
-Things you may want to cover:
+## Stack
 
-* Ruby version
+Rails 8.1 (Ruby version in `.ruby-version`), PostgreSQL, Hotwire with import maps, Tailwind CSS 4, Devise,
+and the OpenAI API (chat for recipe generation, Realtime over WebRTC for the voice assistant).
 
-* System dependencies
+## Setup
 
-* Configuration
+```sh
+bin/setup              # installs gems, prepares the database, starts the app
+```
 
-* Database creation
+The app runs on http://localhost:3000. Use `bin/dev` for later starts.
 
-* Database initialization
+`db/seeds.rb` is not versioned. If you have a copy, load it with `bin/rails db:seed`.
 
-* How to run the test suite
+## Environment variables
 
-* Services (job queues, cache servers, search engines, etc.)
+| Variable | Default |
+| --- | --- |
+| `OPENAI_API_KEY` | required for AI features |
+| `OPENAI_MODEL` | `gpt-5.1` |
+| `OPENAI_REALTIME_MODEL` | `gpt-realtime` |
+| `OPENAI_TRANSCRIBE_MODEL` | `gpt-4o-mini-transcribe` |
+| `OPENAI_API_BASE` | `https://api.openai.com/v1` |
+| `DATABASE_URL` | production only |
 
-* Deployment instructions
+## Code map
 
-* ...
+- `app/agents`: tools the voice assistant can call, exposed at `POST /agent/tools/:name`
+- `app/services`: recipe search, creation, update or fork, and OpenAI calls
+- `app/javascript/controllers/realtime_voice_controller.js`: voice session and UI
+
+## Checks
+
+```sh
+bin/rails test
+bin/rubocop
+bin/brakeman
+bin/importmap audit
+```

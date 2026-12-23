@@ -234,50 +234,11 @@ export default class extends Controller {
       this.applyUiStateUpdate(result)
     }
 
-    if (name === "recipes_search" && result?.found && result?.recipe) {
-      const r = result.recipe
-      this.applyUiStateUpdate({
-        recipe: {
-          name: r.name,
-          description: r.description,
-          badge: r.is_public ? "Public" : "Private",
-          url: r.url,
-          ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
-          steps_preview: Array.isArray(r.steps_preview) ? r.steps_preview : []
-        }
-      })
-    }
-
-    if (name === "create_ai_recipe" && result?.ok && result?.recipe) {
-      this.applyUiStateUpdate({
-        recipe: {
-          name: result.recipe.name,
-          description: result.recipe.description,
-          badge: "Draft",
-          ingredients: (Array.isArray(result.recipe.ingredients) ? result.recipe.ingredients : []).map((ing) => {
-            const qty = ing?.quantity ? `${ing.quantity}` : ""
-            const unit = ing?.unit ? `${ing.unit}` : ""
-            const ingName = ing?.name ? `${ing.name}` : ""
-            return [qty, unit, ingName].filter(Boolean).join(" ").trim()
-          }).filter(Boolean),
-          steps_preview: (Array.isArray(result.recipe.steps) ? result.recipe.steps : []).map((step) => step.toString()).filter(Boolean)
-        }
-      })
-    }
-
-    if (name === "update_recipe" && result?.ok && result?.recipe) {
-      const r = result.recipe
-      const badge = result.forked ? "Yours (copy)" : r.is_public ? "Public" : "Private"
-      this.applyUiStateUpdate({
-        recipe: {
-          name: r.name,
-          description: r.description,
-          badge,
-          url: r.url,
-          ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
-          steps_preview: Array.isArray(r.steps_preview) ? r.steps_preview : []
-        }
-      })
+    const recipe = this.recipeFromToolResult(name, result)
+    if (recipe) {
+      // A tool returned a whole recipe: drop the previous one instead of merging into it.
+      this.uiState.recipe = null
+      this.applyUiStateUpdate({ recipe })
     }
 
     this.sendRealtimeEvent({
@@ -290,6 +251,34 @@ export default class extends Controller {
     })
 
     this.sendRealtimeEvent({ type: "response.create" })
+  }
+
+  recipeFromToolResult(name, result) {
+    const recipe = result?.recipe
+    if (!recipe) return null
+
+    if (name === "create_ai_recipe" && result.ok) {
+      return {
+        name: recipe.name,
+        description: recipe.description,
+        badge: "Draft",
+        ingredients: (recipe.ingredients || []).map((ing) => [ing.quantity, ing.unit, ing.name].filter(Boolean).join(" ")),
+        steps_preview: recipe.steps || []
+      }
+    }
+
+    const found = name === "recipes_search" && result.found
+    const updated = name === "update_recipe" && result.ok
+    if (!found && !updated) return null
+
+    return {
+      name: recipe.name,
+      description: recipe.description,
+      badge: result.forked ? "Yours (copy)" : recipe.is_public ? "Public" : "Private",
+      url: recipe.url,
+      ingredients: recipe.ingredients || [],
+      steps_preview: recipe.steps_preview || []
+    }
   }
 
   applyUiStateUpdate(payload) {
@@ -524,16 +513,14 @@ export default class extends Controller {
 
     this.peerConnection.onconnectionstatechange = () => {
       if (this.peerConnection?.connectionState === "failed") {
-        this.setUiError("Connection lost.")
-        this.stopSession()
+        this.failSession("Connection lost.")
       }
     }
 
     try {
       this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch {
-      this.setUiError("Microphone permission is required.")
-      this.cleanupPeer()
+      this.failSession("Microphone permission is required.")
       return
     }
 
@@ -546,13 +533,6 @@ export default class extends Controller {
         if (event.type === "response.created") {
           if (this.active) {
             this.setVoiceState({ session: "live", phase: "thinking", message: "" })
-          }
-          return
-        }
-
-        if (event.type === "response.completed") {
-          if (this.active) {
-            this.setVoiceState({ session: "live", phase: "listening", message: "" })
           }
           return
         }
@@ -577,15 +557,13 @@ export default class extends Controller {
 
         // Fallback path: tool calls can also appear in `response.done`
         if (event.type === "response.done") {
-          const output = event?.response?.output || []
-          for (const item of output) {
-            if (item?.type === "function_call") {
-              this.handleFunctionCall({
-                name: item.name,
-                callId: item.call_id,
-                argumentsJson: item.arguments
-              })
-            }
+          const calls = (event.response?.output || []).filter((item) => item?.type === "function_call")
+          calls.forEach((item) => {
+            this.handleFunctionCall({ name: item.name, callId: item.call_id, argumentsJson: item.arguments })
+          })
+          // A tool call triggers a follow-up response, so keep "thinking" until that one is done.
+          if (this.active && calls.length === 0) {
+            this.setVoiceState({ session: "live", phase: "listening", message: "" })
           }
           return
         }
@@ -614,16 +592,14 @@ export default class extends Controller {
         }
       })
     } catch {
-      this.setUiError("Could not reach OpenAI.")
-      this.stopSession()
+      this.failSession("Could not reach OpenAI.")
       return
     }
 
     if (!sdpResponse.ok) {
       const errText = await sdpResponse.text()
       console.error("[Realtime] SDP error", sdpResponse.status, errText)
-      this.setUiError("OpenAI rejected the connection.")
-      this.stopSession()
+      this.failSession("OpenAI rejected the connection.")
       return
     }
 
@@ -641,6 +617,12 @@ export default class extends Controller {
   stopSession() {
     this.cleanupPeer()
     this.setUiIdle()
+  }
+
+  // Unlike stopSession, keeps the error visible instead of resetting to idle.
+  failSession(message) {
+    this.cleanupPeer()
+    this.setUiError(message)
   }
 
   cleanupPeer() {

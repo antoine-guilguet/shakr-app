@@ -94,7 +94,7 @@ module Openai
           },
           session: {
             type: "realtime",
-            model: realtime_model,
+            model: Rails.configuration.x.openai.realtime_model,
             instructions: INSTRUCTIONS,
             tools: ::ToolRegistry.default.definitions_for_openai,
             tool_choice: "auto",
@@ -133,10 +133,6 @@ module Openai
 
     def openai_client
       OpenAI::Client.new(request_timeout: 30)
-    end
-
-    def realtime_model
-      Rails.configuration.x.openai&.realtime_model || ENV.fetch("OPENAI_REALTIME_MODEL", "gpt-realtime")
     end
 
     def ensure_openai_configured!

@@ -2,6 +2,8 @@ class Recipe < ApplicationRecord
   belongs_to :user
 
   scope :published, -> { where(is_public: true) }
+  # Public recipes plus the user's own; only public ones for guests.
+  scope :visible_to, ->(user) { user ? published.or(where(user:)) : published }
 
   has_many :recipe_ingredients, -> { order(:position) }, dependent: :destroy, inverse_of: :recipe
   has_many :ingredients, through: :recipe_ingredients
@@ -18,8 +20,6 @@ class Recipe < ApplicationRecord
 
   serialize :tags, type: Array, coder: JSON
   serialize :steps, type: Array, coder: JSON
-
-  validates_associated :recipe_ingredients
 
   before_validation :renumber_recipe_ingredient_positions
 

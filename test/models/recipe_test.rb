@@ -21,6 +21,17 @@ class RecipeTest < ActiveSupport::TestCase
     assert_equal ingredients(:gin).id, recipe.recipe_ingredients.first.ingredient_id
   end
 
+  test "visible_to returns public recipes plus the user's own" do
+    recipes(:one).update!(is_public: false)
+    recipes(:two).update!(is_public: false)
+    assert_equal [ recipes(:one) ], Recipe.visible_to(users(:one)).to_a
+    assert_empty Recipe.visible_to(nil)
+
+    recipes(:two).update!(is_public: true)
+    assert_equal recipes(:one, :two).to_set, Recipe.visible_to(users(:one)).to_set
+    assert_equal [ recipes(:two) ], Recipe.visible_to(nil).to_a
+  end
+
   test "fixture recipe has ordered recipe ingredients" do
     r = recipes(:one)
     names = r.recipe_ingredients.map { |line| line.ingredient.name }

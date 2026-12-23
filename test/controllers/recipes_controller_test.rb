@@ -34,6 +34,28 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "index, show, new and edit render" do
+    [ recipes_path, recipe_path(recipes(:one)), new_recipe_path, edit_recipe_path(recipes(:one)) ].each do |path|
+      get path
+      assert_response :success, path
+    end
+  end
+
+  test "invalid recipe re-renders the form" do
+    post recipes_path, params: { recipe: { name: "Bad", recipe_ingredients_attributes: { "0" => { amount: "1", unit: "oz" } } } }
+    assert_response :unprocessable_content
+  end
+
+  test "private recipe of another user is hidden, including from guests" do
+    recipes(:two).update!(is_public: false)
+    get recipe_path(recipes(:two))
+    assert_redirected_to root_path
+
+    sign_out @user
+    get recipe_path(recipes(:two))
+    assert_redirected_to root_path
+  end
+
   test "new redirects to voice on mobile user agent" do
     get new_recipe_path, headers: { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" }
 

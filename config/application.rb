@@ -9,22 +9,12 @@ Bundler.require(*Rails.groups)
 module ShakrApp
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 8.0
+    config.load_defaults 8.1
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
-
-    # Autoload and eager load app/services for things like Ai::RecipeGenerator.
-    services_path = Rails.root.join("app/services")
-    config.autoload_paths << services_path unless config.autoload_paths.include?(services_path)
-    config.eager_load_paths << services_path unless config.eager_load_paths.include?(services_path)
-
-    # Autoload and eager load app/agents for tool registry + tools.
-    agents_path = Rails.root.join("app/agents")
-    config.autoload_paths << agents_path unless config.autoload_paths.include?(agents_path)
-    config.eager_load_paths << agents_path unless config.eager_load_paths.include?(agents_path)
 
     # Configuration for the application, engines, and railties goes here.
     #

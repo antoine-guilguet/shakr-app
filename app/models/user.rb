@@ -1,6 +1,8 @@
 class User < ApplicationRecord
   devise :database_authenticatable, :registerable, :recoverable, :rememberable, :validatable
 
+  has_many :recipes, dependent: :destroy
+
   validates :first_name, :last_name, presence: true
 
   before_validation :sync_password_confirmation, if: :will_save_change_to_encrypted_password?

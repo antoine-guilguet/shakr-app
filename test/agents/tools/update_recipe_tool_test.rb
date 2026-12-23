@@ -32,8 +32,8 @@ class UpdateRecipeToolTest < ActionDispatch::IntegrationTest
     assert_equal false, body["forked"]
     assert_equal recipe.id, body.dig("recipe", "id")
     assert_equal "Tool Updated Name", body.dig("recipe", "name")
-    assert body.dig("recipe", "ingredients").is_a?(Array)
-    assert body.dig("recipe", "steps_preview").is_a?(Array)
+    assert_equal [ "45 ml Gin", "100 ml Tonic" ], body.dig("recipe", "ingredients")
+    assert_equal [ "Step one", "Step two" ], body.dig("recipe", "steps_preview")
   end
 
   test "update_recipe forks public recipe from another user" do

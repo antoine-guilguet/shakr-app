@@ -13,7 +13,7 @@ module Agent
     rescue KeyError
       render json: { error: "Unknown tool." }, status: :not_found
     rescue Tools::BaseTool::Error => e
-      render json: { error: e.message }, status: :unprocessable_entity
+      render json: { error: e.message }, status: :unprocessable_content
     rescue StandardError => e
       Rails.logger.error("[Agent::ToolsController] tool=#{params[:name]} error=#{e.class} #{e.message}")
       render json: { error: "Tool execution failed." }, status: :internal_server_error

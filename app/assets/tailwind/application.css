@@ -7,6 +7,7 @@
 /* Core / shared components */
 @import "./components/button.css";
 @import "./components/navbar.css";
+@import "./components/tab-bar.css";
 @import "./components/flash.css";
 @import "./components/auth.css";
 @import "./components/dashboard-ai.css";

@@ -1,8 +1,9 @@
 @layer components {
   .flash-container {
     position: fixed;
-    top: 1.5rem;
-    right: 1.5rem;
+    top: calc(var(--navbar-height) + env(safe-area-inset-top) + 0.75rem);
+    left: var(--container-pad-x);
+    right: var(--container-pad-x);
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
@@ -12,20 +13,18 @@
 
   .flash {
     pointer-events: auto;
-    min-width: 260px;
-    max-width: 360px;
-    padding: 0.85rem 1.4rem;
-    border-radius: 999px;
-    display: inline-flex;
+    padding: 0.85rem 1.1rem;
+    border-radius: 1rem;
+    display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.62rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
     box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(16px);
     border: 1px solid rgba(240, 232, 216, 0.08);
-    transform: translateX(120%);
+    transform: translateY(-1rem);
     opacity: 0;
     transition:
       transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1),
@@ -33,7 +32,7 @@
   }
 
   .flash--visible {
-    transform: translateX(0);
+    transform: none;
     opacity: 1;
   }
 
@@ -46,6 +45,28 @@
     background: radial-gradient(circle at top left, rgba(255, 120, 120, 0.45), rgba(120, 24, 24, 0.96));
     color: var(--shakr-cream);
     border-color: rgba(255, 180, 180, 0.4);
+  }
+
+  @media (min-width: 48rem) {
+    .flash-container {
+      top: 1.5rem;
+      left: auto;
+      right: 1.5rem;
+    }
+
+    .flash {
+      min-width: 260px;
+      max-width: 360px;
+      padding: 0.85rem 1.4rem;
+      border-radius: 1.5rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      transform: translateX(120%);
+    }
+
+    .flash--visible {
+      transform: none;
+    }
   }
 }
 

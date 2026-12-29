@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= content_for(:title) || "Shakr — Your AI Cocktail Companion" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0d0b09">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -20,12 +21,18 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="<%= body_classes %>">
     <%= render "shared/navbar" %>
     <div class="flash-container">
       <% flash.each do |type, message| %>
         <% next if message.blank? %>
-        <div class="flash <%= "flash-#{type}" %>">
+        <div
+          class="flash <%= "flash-#{type}" %>"
+          role="status"
+          data-controller="flash"
+          data-action="click->flash#dismiss"
+          data-turbo-temporary
+        >
           <span><%= message %></span>
         </div>
       <% end %>
@@ -39,38 +46,9 @@
       </main>
     <% end %>
 
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const flashes = document.querySelectorAll(".flash");
-
-        flashes.forEach((flash, index) => {
-          // Staggered entrance from the right
-          requestAnimationFrame(() => {
-            flash.classList.add("flash--visible");
-          });
-
-          const hideAfterMs = 3000 + index * 150;
-
-          setTimeout(() => {
-            flash.classList.remove("flash--visible");
-
-            const removeFlash = () => flash.remove();
-
-            if (flash instanceof HTMLElement) {
-              const onTransitionEnd = (event) => {
-                if (event.propertyName === "opacity") {
-                  flash.removeEventListener("transitionend", onTransitionEnd);
-                  removeFlash();
-                }
-              };
-
-              flash.addEventListener("transitionend", onTransitionEnd);
-            } else {
-              removeFlash();
-            }
-          }, hideAfterMs);
-        });
-      });
-    </script>
+    <% if user_signed_in? %>
+      <%= render "shared/tab_bar" %>
+      <%= render "shared/voice_agent_fab", mode: :link unless controller_name == "voice" %>
+    <% end %>
   </body>
 </html>

@@ -1,7 +1,6 @@
 @layer components {
   .recipes-new {
     padding: var(--section-pad-y) 0;
-    border-top: 1px solid rgba(201, 136, 58, 0.12);
   }
 
   .recipes-new-inner {
@@ -10,11 +9,11 @@
   }
 
   .recipes-new-header {
-    margin-bottom: 2.2rem;
+    margin-bottom: 1.25rem;
   }
 
   .recipes-new-label {
-    font-size: 0.62rem;
+    font-size: var(--fs-small);
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--shakr-amber);
@@ -32,7 +31,7 @@
 
   .recipes-new-subtitle {
     margin: 0;
-    font-size: 0.68rem;
+    font-size: var(--fs-body);
     line-height: 1.75;
     color: var(--shakr-text-muted);
     letter-spacing: 0.05em;
@@ -60,11 +59,14 @@
   }
 
   .recipes-new-footer {
-    margin-top: 2rem;
+    margin-top: 1rem;
   }
 
   .recipes-new-footer a {
-    font-size: 0.58rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--fs-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--shakr-amber);
@@ -90,7 +92,7 @@
 
   .recipe-form-errors-title {
     margin: 0 0 0.5rem;
-    font-size: 0.62rem;
+    font-size: var(--fs-small);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: #fca5a5;
@@ -99,12 +101,13 @@
   .recipe-form-errors-list {
     margin: 0;
     padding-left: 1.1rem;
-    font-size: 0.68rem;
+    font-size: var(--fs-body);
     line-height: 1.6;
     color: var(--shakr-cream);
   }
 
   .recipe-form-field {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
@@ -117,19 +120,21 @@
   }
 
   .recipe-form-label {
-    font-size: 0.6rem;
+    font-size: var(--fs-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--shakr-text-muted);
   }
 
   .recipe-form-input {
-    border-radius: 999px;
+    width: 100%;
+    min-height: 3rem;
+    border-radius: 0.9rem;
     border: 1px solid rgba(201, 136, 58, 0.45);
     background: rgba(240, 232, 216, 0.04);
-    padding: 0.85rem 1.15rem;
+    padding: 0.7rem 1rem;
     font-family: "DM Mono", monospace;
-    font-size: 0.7rem;
+    font-size: var(--fs-input);
     letter-spacing: 0.05em;
     color: var(--shakr-cream);
     outline: none;
@@ -138,7 +143,7 @@
 
   .recipe-form-input::placeholder {
     color: var(--shakr-text-muted);
-    font-size: 0.62rem;
+    font-size: var(--fs-small);
     letter-spacing: 0.06em;
   }
 
@@ -156,7 +161,7 @@
     background: rgba(240, 232, 216, 0.04);
     padding: 1rem 1.1rem;
     font-family: "DM Mono", monospace;
-    font-size: 0.7rem;
+    font-size: var(--fs-input);
     letter-spacing: 0.05em;
     color: var(--shakr-cream);
     resize: vertical;
@@ -166,7 +171,7 @@
 
   .recipe-form-textarea::placeholder {
     color: var(--shakr-text-muted);
-    font-size: 0.62rem;
+    font-size: var(--fs-small);
     letter-spacing: 0.06em;
   }
 
@@ -178,7 +183,7 @@
 
   .recipe-form-help {
     margin: 0;
-    font-size: 0.58rem;
+    font-size: var(--fs-label);
     color: var(--shakr-text-muted);
     letter-spacing: 0.06em;
     line-height: 1.5;
@@ -186,7 +191,7 @@
 
   .recipe-form-code {
     font-family: "DM Mono", monospace;
-    font-size: 0.58rem;
+    font-size: var(--fs-label);
     letter-spacing: 0.04em;
     padding: 0.08rem 0.3rem;
     border-radius: 0.3rem;
@@ -211,6 +216,11 @@
     padding: 0;
   }
 
+  .recipe-form legend {
+    margin-bottom: 0.75rem;
+    color: var(--shakr-amber);
+  }
+
   .recipe-form-ingredient-row {
     margin-bottom: 1rem;
     padding-bottom: 1rem;
@@ -224,12 +234,17 @@
   }
 
   .recipe-form-ingredient-fields {
-    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3rem;
     gap: 0.75rem;
   }
 
+  /* Phones: ingredient on its own line, then amount / unit / remove */
+  .recipe-form-ingredient-fields > :first-child {
+    grid-column: 1 / -1;
+  }
+
   .recipe-form-field-compact .recipe-form-label {
-    font-size: 0.55rem;
+    font-size: var(--fs-label);
   }
 
   .recipe-form-label-spacer {
@@ -244,7 +259,19 @@
 
   .recipe-form-ingredient-remove-btn {
     width: 100%;
-    padding: 0.75rem 1rem;
+    min-height: 3rem;
+    padding: 0;
+    border-radius: 0.9rem;
+  }
+
+  .recipe-form-ingredient-remove-icon {
+    font-size: 1.4rem;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  .recipe-form-ingredient-remove-text {
+    display: none;
   }
 
   .recipe-form-ingredient-actions {
@@ -261,21 +288,39 @@
   .recipe-form-checkbox-label {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.75rem;
+    min-height: 2.75rem;
     cursor: pointer;
-    font-size: 0.68rem;
+    font-size: var(--fs-body);
     letter-spacing: 0.06em;
     color: var(--shakr-cream);
     text-transform: none;
   }
 
   .recipe-form-checkbox {
-    width: 1rem;
-    height: 1rem;
+    flex: 0 0 auto;
+    width: 1.35rem;
+    height: 1.35rem;
     accent-color: var(--shakr-amber);
   }
 
   @media (min-width: 48rem) {
+    .recipes-new {
+      border-top: 1px solid rgba(201, 136, 58, 0.12);
+    }
+
+    .recipe-form-ingredient-remove-btn {
+      padding: 0 1rem;
+    }
+
+    .recipe-form-ingredient-remove-icon {
+      display: none;
+    }
+
+    .recipe-form-ingredient-remove-text {
+      display: inline;
+    }
+
     .recipes-new-title {
       font-size: 2rem;
     }
@@ -286,6 +331,14 @@
 
     .recipe-form-row {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .recipe-form-ingredient-fields {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+
+    .recipe-form-ingredient-fields > :first-child {
+      grid-column: auto;
     }
 
     .recipe-form-actions {

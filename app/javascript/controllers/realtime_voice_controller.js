@@ -6,14 +6,13 @@ export default class extends Controller {
     "buttonLabel",
     "buttonState",
     "status",
+    "intro",
     "summarySection",
     "summary",
     "recipeSection",
     "recipeCard",
-    "recipeTrack",
-    "recipePrevBtn",
-    "recipeNextBtn",
-    "recipeIndicator",
+    "recipeTab",
+    "recipePanel",
     "recipeName",
     "recipeLink",
     "recipeBadge",
@@ -49,7 +48,7 @@ export default class extends Controller {
       current_step_index: null,
       total_steps: null
     }
-    this.currentRecipeSlideIndex = 0
+    this.recipePanel = "ingredients"
     this.setUiIdle()
     this.renderUiState()
     if (this.autostartValue) {
@@ -315,6 +314,13 @@ export default class extends Controller {
     this.renderSummary()
     this.renderRecipe()
     this.renderActions()
+    this.renderIntro()
+  }
+
+  renderIntro() {
+    if (!this.hasIntroTarget) return
+    const { summary, recipe, actions } = this.uiState
+    this.introTarget.hidden = Boolean(summary?.toString().trim() || recipe?.name || actions?.length)
   }
 
   renderSummary() {
@@ -326,7 +332,6 @@ export default class extends Controller {
 
   renderRecipe() {
     const recipe = this.uiState.recipe
-    this.currentRecipeSlideIndex = 0
 
     if (!recipe || !recipe.name) {
       if (this.hasRecipeSectionTarget) this.recipeSectionTarget.hidden = true
@@ -337,10 +342,14 @@ export default class extends Controller {
     this.fillRecipeCard(recipe)
 
     // Optional hint: auto-switch panel for guided mode
-    if (this.uiState.display === "steps") {
-      this.currentRecipeSlideIndex = 1
-    }
-    this.updateRecipeSliderUi()
+    this.setRecipePanel(this.uiState.display === "steps" ? "steps" : "ingredients")
+    this.scrollToActiveStep()
+  }
+
+  // Hands are busy while mixing: keep the step being read out on screen.
+  scrollToActiveStep() {
+    if (!this.hasRecipeStepsTarget || this.recipePanel !== "steps") return
+    this.recipeStepsTarget.querySelector(".is-active-step")?.scrollIntoView({ block: "nearest", behavior: "smooth" })
   }
 
   fillRecipeCard(recipe) {
@@ -409,33 +418,18 @@ export default class extends Controller {
     }
   }
 
-  goToRecipeSlide(index) {
-    this.currentRecipeSlideIndex = Math.max(0, Math.min(1, index))
-    this.updateRecipeSliderUi()
+  showRecipePanel(event) {
+    this.setRecipePanel(event.params.panel)
   }
 
-  nextRecipeSlide(event) {
-    event.preventDefault()
-    this.goToRecipeSlide(this.currentRecipeSlideIndex + 1)
-  }
-
-  prevRecipeSlide(event) {
-    event.preventDefault()
-    this.goToRecipeSlide(this.currentRecipeSlideIndex - 1)
-  }
-
-  updateRecipeSliderUi() {
-    if (!this.hasRecipeTrackTarget || !this.hasRecipeIndicatorTarget || !this.hasRecipePrevBtnTarget || !this.hasRecipeNextBtnTarget) return
-
-    const track = this.recipeTrackTarget
-    const indicator = this.recipeIndicatorTarget
-    const prevBtn = this.recipePrevBtnTarget
-    const nextBtn = this.recipeNextBtnTarget
-    const pct = this.currentRecipeSlideIndex === 0 ? "0%" : "-50%"
-    track.style.transform = `translateX(${pct})`
-    indicator.textContent = `${this.currentRecipeSlideIndex + 1} / 2`
-    prevBtn.disabled = this.currentRecipeSlideIndex === 0
-    nextBtn.disabled = this.currentRecipeSlideIndex === 1
+  setRecipePanel(panel) {
+    this.recipePanel = panel
+    this.recipePanelTargets.forEach((el) => {
+      el.hidden = el.dataset.panel !== panel
+    })
+    this.recipeTabTargets.forEach((tab) => {
+      tab.setAttribute("aria-pressed", tab.dataset.realtimeVoicePanelParam === panel ? "true" : "false")
+    })
   }
 
   renderActions() {
@@ -524,8 +518,8 @@ export default class extends Controller {
 
     this.peerConnection.onconnectionstatechange = () => {
       if (this.peerConnection?.connectionState === "failed") {
-        this.setUiError("Connection lost.")
         this.stopSession()
+        this.setUiError("Connection lost.")
       }
     }
 
@@ -614,16 +608,16 @@ export default class extends Controller {
         }
       })
     } catch {
-      this.setUiError("Could not reach OpenAI.")
       this.stopSession()
+      this.setUiError("Could not reach OpenAI.")
       return
     }
 
     if (!sdpResponse.ok) {
       const errText = await sdpResponse.text()
       console.error("[Realtime] SDP error", sdpResponse.status, errText)
-      this.setUiError("OpenAI rejected the connection.")
       this.stopSession()
+      this.setUiError("OpenAI rejected the connection.")
       return
     }
 

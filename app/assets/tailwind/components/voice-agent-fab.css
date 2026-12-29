@@ -2,19 +2,19 @@
   .voice-agent-fab {
     position: fixed;
     left: 50%;
-    bottom: max(1rem, env(safe-area-inset-bottom));
+    bottom: calc(env(safe-area-inset-bottom) + (var(--tab-bar-height) - 3rem) / 2);
     transform: translateX(-50%);
     z-index: 150;
-    min-width: 11rem;
+    min-width: 10rem;
     min-height: 3rem;
-    padding: 0.75rem 1.5rem;
+    padding: 0.4rem 1rem;
     border: 1px solid rgba(0, 0, 0, 0.22);
     border-radius: 9999px;
     background: var(--shakr-amber);
     color: var(--shakr-black);
     font-family: "DM Mono", monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.2em;
+    font-size: var(--fs-label);
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     cursor: pointer;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -60,13 +60,13 @@
 
   .voice-agent-fab__label {
     font-weight: 700;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.1em;
   }
 
   .voice-agent-fab__state {
     min-height: 0.95rem;
-    font-size: 0.55rem;
-    letter-spacing: 0.16em;
+    font-size: var(--fs-label);
+    letter-spacing: 0.08em;
     opacity: 0.85;
   }
 
@@ -239,12 +239,20 @@
     }
   }
 
-  .recipes-index--voice-fab,
-  .recipes-show--voice-fab {
-    padding-bottom: max(6.5rem, calc(5.5rem + env(safe-area-inset-bottom)));
-  }
+  @media (min-width: 48rem) {
+    .voice-agent-fab {
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      min-width: 11rem;
+      padding: 0.75rem 1.5rem;
+      letter-spacing: 0.2em;
+    }
 
-  .voice-lab--voice-fab {
-    padding-bottom: max(5.5rem, calc(4.5rem + env(safe-area-inset-bottom)));
+    .voice-agent-fab__label {
+      letter-spacing: 0.2em;
+    }
+
+    .voice-agent-fab--phone-only {
+      display: none;
+    }
   }
 }

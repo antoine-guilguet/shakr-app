@@ -14,7 +14,7 @@
   </button>
 <% else %>
   <%= link_to voice_path(autostart: 1),
-              class: "voice-agent-fab",
+              class: class_names("voice-agent-fab", "voice-agent-fab--phone-only": !voice_fab_on_desktop?),
               aria: { label: "Talk to Shakr" } do %>
     Talk to Shakr
   <% end %>

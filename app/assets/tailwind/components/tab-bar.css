@@ -1,0 +1,56 @@
+@layer components {
+  /* Phone navigation. From md up, the navbar user menu takes over. */
+  .tab-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 140;
+    display: flex;
+    justify-content: space-between;
+    height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+    padding: 0 max(0.25rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(0.25rem, env(safe-area-inset-left));
+    border-top: 1px solid rgba(201, 136, 58, 0.18);
+    background: rgba(13, 11, 9, 0.94);
+    backdrop-filter: blur(16px);
+  }
+
+  .tab-bar-link {
+    width: 4.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    color: var(--shakr-text-muted);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tab-bar-link svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .tab-bar-link[aria-current="page"] {
+    color: var(--shakr-amber-light);
+  }
+
+  .tab-bar-link:focus-visible {
+    outline: 2px solid var(--shakr-amber);
+    outline-offset: -4px;
+  }
+
+  @media (min-width: 48rem) {
+    .tab-bar {
+      display: none;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .has-tab-bar .navbar-user-menu {
+      display: none;
+    }
+  }
+}

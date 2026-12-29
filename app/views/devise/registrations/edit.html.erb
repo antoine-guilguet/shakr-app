@@ -29,30 +29,34 @@
       <% end %>
 
       <div class="auth-field">
-        <div class="auth-label-row">
-          <%= f.label :password, class: "auth-label" %>
-          <span class="auth-help">Leave blank to keep your current password.</span>
-        </div>
+        <%= f.label :password, "New password", class: "auth-label" %>
         <%= f.password_field :password, autocomplete: "new-password", class: "auth-input" %>
-        <% if @minimum_password_length %>
-          <p class="auth-help">
-            <%= @minimum_password_length %> characters minimum
-          </p>
-        <% end %>
+        <p class="auth-help">
+          Leave blank to keep your current password.
+          <% if @minimum_password_length %>
+            <%= @minimum_password_length %> characters minimum.
+          <% end %>
+        </p>
       </div>
 
       <div class="auth-field">
-        <div class="auth-label-row">
-          <%= f.label :current_password, class: "auth-label" %>
-          <span class="auth-help">We need your current password to confirm changes.</span>
-        </div>
+        <%= f.label :current_password, class: "auth-label" %>
         <%= f.password_field :current_password, autocomplete: "current-password", class: "auth-input" %>
+        <p class="auth-help">We need your current password to confirm changes.</p>
       </div>
 
       <div class="auth-actions">
         <%= f.submit "Save changes", class: "auth-button" %>
       </div>
     <% end %>
+
+    <%# Phones have no navbar menu, so logging out lives here. %>
+    <div class="auth-logout">
+      <%= link_to "Log out",
+                  destroy_user_session_path,
+                  data: { turbo_method: :delete },
+                  class: "btn-secondary w-full rounded-full" %>
+    </div>
 
     <div class="auth-footer" style="margin-top: 0.8rem; opacity: 0.8;">
       <span>Want to leave Shakr?</span>

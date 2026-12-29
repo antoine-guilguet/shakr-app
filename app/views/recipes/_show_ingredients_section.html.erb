@@ -1,5 +1,4 @@
-<% section_class = local_assigns.fetch(:section_class, "ai-recipe-section") %>
-<div class="<%= section_class %>">
+<div class="ai-recipe-section">
   <h3 class="ai-recipe-section-title">Ingredients</h3>
 
   <% lines = recipe.recipe_ingredients.includes(:ingredient) %>

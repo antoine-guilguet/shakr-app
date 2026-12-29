@@ -43,8 +43,10 @@ class Conversation extends EventTarget {
       sessionUrl: "/realtime_sessions",
       csrfToken: document.querySelector('meta[name="csrf-token"]')?.content,
       onPhase: (phase) => this.setPhase(phase),
-      onSpeechStart: () => { this.userSpoke = true },
-      onHeard: (heard) => this.update({ heard }),
+      onHeard: (heard) => {
+        this.userSpoke = true
+        this.update({ heard })
+      },
       onToolResult: (name, result) => this.applyToolResult(name, result),
       onEnd: (error) => {
         this.session = null
@@ -67,6 +69,15 @@ class Conversation extends EventTarget {
     this.update({ heard: "" })
     if (this.session) this.session.say(utterance)
     else this.start(utterance)
+  }
+
+  // The microphone is closed while the agent answers, so talking over it takes a tap.
+  get interruptible() {
+    return this.live && ["thinking", "speaking"].includes(this.phase)
+  }
+
+  interrupt() {
+    this.session?.interrupt()
   }
 
   end() {

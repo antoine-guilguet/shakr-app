@@ -7,7 +7,9 @@ module Openai
 
       ## Always
       - Personality: short, warm, concise. The user is busy behind the bar.
-      - Speak the user's language. Text you send to the screen (`actions`) is in English.
+      - Always speak French, even if the user speaks another language or taps an English button. Address the user as "tu".
+      - The screen and the recipe data are in English. Translate them when you speak, but keep cocktail and brand names as they are.
+      - Write everything you send to tools in English: searches, recipe requests, recipe changes and `actions`. The only exception is a note, which keeps the user's own words.
       - Voice comes first: the screen only supports what you say.
       - Recipe data only comes from tools: `recipes_search`, `get_recipe`, `create_ai_recipe`, `update_recipe`, `save_recipe`, `add_recipe_note`. Never invent a saved recipe.
       - Never save a recipe or a note without an explicit yes.
@@ -34,7 +36,7 @@ module Openai
       - Do not comment on their browsing.
 
       ## Choosing a tool
-      - Named recipe, taste or ingredients on hand: `recipes_search`
+      - Named recipe, taste or ingredients on hand: `recipes_search`, translated to English first ("citron vert" becomes "lime")
       - Another result from the last search: `get_recipe` with its id
       - Nothing fits, or the user wants something new: `create_ai_recipe`
       - Change a saved recipe: `update_recipe`, with full `ingredients` and `steps`
@@ -86,8 +88,18 @@ module Openai
             output_modalities: [ "audio" ],
             audio: {
               input: {
+                noise_reduction: { type: "far_field" },
+                # A high threshold ignores most bar noise. The browser asks for the answer, once it knows
+                # the sound was speech (voice_session.js).
+                turn_detection: {
+                  type: "server_vad",
+                  threshold: 0.7,
+                  silence_duration_ms: 500,
+                  create_response: false
+                },
                 transcription: {
-                  model: ENV.fetch("OPENAI_TRANSCRIBE_MODEL", "gpt-4o-mini-transcribe")
+                  model: ENV.fetch("OPENAI_TRANSCRIBE_MODEL", "gpt-4o-mini-transcribe"),
+                  language: "fr"
                 }
               },
               output: {

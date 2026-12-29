@@ -2,19 +2,25 @@ class VoiceError extends Error {}
 
 // Owns the WebRTC connection to OpenAI Realtime and the tool-call loop. Knows nothing about the UI.
 //
-// Handlers: onPhase("connecting" | "listening" | "thinking" | "speaking"), onSpeechStart(), onHeard(text),
+// Handlers: onPhase("connecting" | "listening" | "thinking" | "speaking"), onHeard(text),
 // onToolResult(name, result), onEnd(errorMessage | null).
+//
+// OpenAI stops the agent on any sound that resembles a voice, so the microphone is only open while the
+// agent listens: interrupt() is the way to cut it off. We only answer once the transcript shows that
+// someone spoke. If noise slipped in just before the microphone closed, the agent picks up where it was.
 export class VoiceSession {
-  constructor({ sessionUrl, csrfToken, onPhase, onSpeechStart, onHeard, onToolResult, onEnd }) {
-    Object.assign(this, { sessionUrl, csrfToken, onPhase, onSpeechStart, onHeard, onToolResult, onEnd })
+  constructor({ sessionUrl, csrfToken, onPhase, onHeard, onToolResult, onEnd }) {
+    Object.assign(this, { sessionUrl, csrfToken, onPhase, onHeard, onToolResult, onEnd })
     this.closed = false
     this.queue = []
     this.responding = false
     this.speaking = false
+    this.cutOff = false
+    this.interrupted = false
   }
 
   async start() {
-    this.onPhase("connecting")
+    this.setPhase("connecting")
     try {
       await this.connect()
     } catch (error) {
@@ -25,10 +31,36 @@ export class VoiceSession {
 
   // Sends a message as the user, interrupting the agent if it is talking.
   say(text) {
+    this.addMessage(text)
+    this.answer()
+  }
+
+  answer() {
+    this.silence()
+    this.interrupted = false
+    this.send({ type: "response.create" })
+  }
+
+  // Stops the agent and listens again.
+  interrupt() {
+    this.silence()
+    this.interrupted = true
+    this.setPhase("listening")
+  }
+
+  silence() {
     if (this.responding) this.send({ type: "response.cancel" })
     if (this.speaking) this.send({ type: "output_audio_buffer.clear" })
-    this.addMessage(text)
-    this.send({ type: "response.create" })
+  }
+
+  setPhase(phase) {
+    this.phase = phase
+    this.updateMicrophone()
+    this.onPhase(phase)
+  }
+
+  updateMicrophone() {
+    this.stream?.getAudioTracks().forEach((track) => { track.enabled = this.phase === "listening" })
   }
 
   // Adds context to the conversation without asking for an answer.
@@ -53,6 +85,7 @@ export class VoiceSession {
     const stream = await this.openMicrophone()
     if (this.closed) return stream.getTracks().forEach((track) => track.stop())
     this.stream = stream
+    this.updateMicrophone()
 
     const { ephemeral_key: key, realtime_calls_url: url } = await this.createSession()
     if (this.closed) return
@@ -131,7 +164,7 @@ export class VoiceSession {
   }
 
   flush() {
-    this.onPhase("listening")
+    this.setPhase("listening")
     this.queue.splice(0).forEach((payload) => this.send(payload))
   }
 
@@ -140,23 +173,32 @@ export class VoiceSession {
 
     switch (event.type) {
       case "input_audio_buffer.speech_started":
-        this.onSpeechStart()
+        if (this.responding || this.speaking) this.cutOff = true
         break
       case "response.created":
         this.responding = true
-        this.onPhase("thinking")
+        // Interrupted between two answers: this one was already on its way.
+        if (this.interrupted) this.silence()
+        else this.setPhase("thinking")
         break
       case "output_audio_buffer.started":
         this.speaking = true
-        this.onPhase("speaking")
+        if (this.interrupted) this.silence()
+        else this.setPhase("speaking")
         break
       case "output_audio_buffer.stopped":
       case "output_audio_buffer.cleared":
         this.speaking = false
-        this.onPhase(this.responding ? "thinking" : "listening")
+        this.setPhase(this.responding && !this.interrupted ? "thinking" : "listening")
         break
       case "conversation.item.input_audio_transcription.completed":
-        if (event.transcript?.trim()) this.onHeard(event.transcript.trim())
+        this.hear(event)
+        break
+      case "conversation.item.input_audio_transcription.failed":
+        // The agent hears the audio itself, so it can answer without the transcript.
+        console.warn("[voice] transcription failed", event.error)
+        this.cutOff = false
+        this.answer()
         break
       case "response.done":
         this.responding = false
@@ -164,6 +206,20 @@ export class VoiceSession {
         break
       case "error":
         console.warn("[voice]", event.error)
+    }
+  }
+
+  hear({ item_id, transcript }) {
+    const text = transcript?.trim() || ""
+    const cutOff = this.cutOff
+    this.cutOff = false
+
+    if (/[\p{L}\p{N}]/u.test(text)) {
+      this.onHeard(text)
+      this.answer()
+    } else {
+      this.send({ type: "conversation.item.delete", item_id })
+      if (cutOff) this.say("(From the app) Background noise cut you off. Continue exactly where you stopped, without mentioning it.")
     }
   }
 
@@ -176,9 +232,9 @@ export class VoiceSession {
     const spoke = output.some((item) => item.type === "message")
     const needsAnswer = calls.some((call) => call.name !== "ui_state_update" || !spoke)
 
-    if (!needsAnswer && !this.speaking) this.onPhase("listening")
+    if (!needsAnswer && !this.speaking) this.setPhase("listening")
     await Promise.all(calls.map((call) => this.runTool(call)))
-    if (needsAnswer && !this.responding) this.send({ type: "response.create" })
+    if (needsAnswer && !this.responding && !this.interrupted) this.send({ type: "response.create" })
   }
 
   async runTool({ name, call_id, arguments: json }) {

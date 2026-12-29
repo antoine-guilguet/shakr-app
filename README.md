@@ -10,6 +10,7 @@ and the OpenAI API (chat for recipe generation, Realtime over WebRTC for the voi
 ## Setup
 
 ```sh
+cp .env.example .env   # then fill in OPENAI_API_KEY
 bin/setup              # installs gems, prepares the database, starts the app
 ```
 
@@ -18,6 +19,9 @@ The app runs on http://localhost:3000. Use `bin/dev` for later starts.
 `db/seeds.rb` is not versioned. If you have a copy, load it with `bin/rails db:seed`.
 
 ## Environment variables
+
+In development, every Rails command loads `.env` (never commit it). Restart the app after a change.
+Tests do not load it. In production, set the variables on the host, along with `RAILS_MASTER_KEY`.
 
 | Variable | Default |
 | --- | --- |

@@ -62,6 +62,9 @@ end
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+
+  # Load .env for every Rails command, not only bin/dev [https://github.com/bkeepers/dotenv]
+  gem "dotenv-rails"
 end
 
 group :test do

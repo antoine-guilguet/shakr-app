@@ -79,10 +79,19 @@ export class VoiceSession {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/sdp" }
     })
     if (this.closed) return
-    if (!response.ok) throw new VoiceError("The voice service refused the connection. Try again.")
+    if (!response.ok) throw new VoiceError(await this.refusalMessage(response))
 
     const sdp = await response.text()
     if (!this.closed) await this.peer.setRemoteDescription({ type: "answer", sdp })
+  }
+
+  async refusalMessage(response) {
+    const { error } = await response.json().catch(() => ({}))
+    console.error("[voice] connection refused", response.status, error)
+
+    if (error?.type === "insufficient_quota") return "Shakr is out of OpenAI credit, so voice is unavailable for now."
+    if (response.status === 429) return "Too many conversations at once. Wait a minute, then try again."
+    return "The voice service refused the connection. Try again."
   }
 
   async openMicrophone() {

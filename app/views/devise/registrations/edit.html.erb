@@ -50,14 +50,6 @@
       </div>
     <% end %>
 
-    <%# Phones have no navbar menu, so logging out lives here. %>
-    <div class="auth-logout">
-      <%= link_to "Log out",
-                  destroy_user_session_path,
-                  data: { turbo_method: :delete },
-                  class: "btn-secondary w-full rounded-full" %>
-    </div>
-
     <div class="auth-footer" style="margin-top: 0.8rem; opacity: 0.8;">
       <span>Want to leave Shakr?</span>
       <%= button_to "Cancel my account",

@@ -22,9 +22,6 @@
     --fs-input: 1rem;
 
     --navbar-height: 3.75rem;
-    --tab-bar-height: 4.25rem;
-    /* Space reserved at the bottom of the page for the fixed voice button / tab bar. */
-    --bottom-dock: 0px;
   }
 
   *,
@@ -41,13 +38,8 @@
     scroll-padding-top: calc(var(--navbar-height) + env(safe-area-inset-top) + 0.75rem);
   }
 
-  html:has(.has-voice-fab) {
-    --bottom-dock: 6.5rem;
-  }
-
-  html:has(.has-tab-bar) {
-    --bottom-dock: calc(var(--tab-bar-height) + 1.5rem);
-    scroll-padding-bottom: calc(var(--bottom-dock) + env(safe-area-inset-bottom));
+  html:has(.voice-dock) {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 
   a,
@@ -63,7 +55,6 @@
     min-height: 100dvh;
     overflow-x: clip;
     overflow-wrap: break-word;
-    padding-bottom: calc(var(--bottom-dock) + env(safe-area-inset-bottom));
     background: transparent;
     font-family: "DM Mono", monospace;
     position: relative;
@@ -80,14 +71,6 @@
       --fs-body: 0.7rem;
       --fs-lead: 0.78rem;
       --fs-input: 0.7rem;
-    }
-
-    html:has(.has-tab-bar) {
-      --bottom-dock: 0px;
-    }
-
-    html:has(.has-voice-fab) {
-      --bottom-dock: 6.5rem;
     }
   }
 
@@ -118,7 +101,7 @@
   .app-shell {
     width: min(100%, var(--content-max));
     margin: 0 auto;
-    padding: 0 var(--container-pad-x) var(--section-pad-y);
+    padding: 0 var(--container-pad-x) calc(var(--section-pad-y) + env(safe-area-inset-bottom));
   }
 }
 

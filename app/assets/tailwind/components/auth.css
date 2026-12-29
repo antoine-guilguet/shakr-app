@@ -39,14 +39,6 @@
     z-index: 1;
   }
 
-  .auth-subtitle {
-    font-size: var(--fs-body);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--shakr-text-muted);
-    margin-bottom: 2rem;
-  }
-
   .auth-form {
     display: flex;
     flex-direction: column;
@@ -203,12 +195,6 @@
     cursor: pointer;
   }
 
-  .auth-logout {
-    margin-top: 1rem;
-    position: relative;
-    z-index: 1;
-  }
-
   .auth-link {
     color: var(--shakr-amber);
     text-decoration: none;
@@ -250,10 +236,6 @@
   }
 
   @media (min-width: 48rem) {
-    .auth-logout {
-      display: none;
-    }
-
     .auth-page {
       min-height: calc(100dvh - 4.25rem);
       padding: 2.5rem 1.5rem;

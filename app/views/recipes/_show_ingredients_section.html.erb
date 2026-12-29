@@ -1,14 +1,12 @@
 <div class="ai-recipe-section">
   <h3 class="ai-recipe-section-title">Ingredients</h3>
 
-  <% lines = recipe.recipe_ingredients.includes(:ingredient) %>
+  <% lines = recipe.recipe_ingredients %>
   <% if lines.any? %>
     <ul class="ai-recipe-ingredients">
       <% lines.each do |line| %>
         <li class="ai-recipe-ingredient">
-          <span class="ai-recipe-ingredient-qty">
-            <%= [line.amount, line.unit].compact.join(" ") %>
-          </span>
+          <span class="ai-recipe-ingredient-qty"><%= line.quantity_label %></span>
           <span class="ai-recipe-ingredient-name"><%= line.ingredient.name %></span>
         </li>
       <% end %>

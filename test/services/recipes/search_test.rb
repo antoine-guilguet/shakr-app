@@ -31,7 +31,7 @@ class Recipes::SearchTest < ActiveSupport::TestCase
     rel = Recipe.where(is_public: true)
     found = Recipes::Search.call(relation: rel, query: "margarita")
 
-    assert_equal "Margarita", found.name
+    assert_equal [ "Margarita", "Other Drink" ], found.map(&:name)
   end
 
   test "finds recipe by ingredient name" do
@@ -53,6 +53,20 @@ class Recipes::SearchTest < ActiveSupport::TestCase
     rel = Recipe.where(is_public: true)
     found = Recipes::Search.call(relation: rel, query: "gin")
 
-    assert_equal recipe.id, found.id
+    assert_includes found, recipe
+  end
+
+  test "limits results and returns an empty list when nothing matches" do
+    3.times { |i| Recipe.create!(user: @other, name: "Zombie #{i}", is_public: true) }
+
+    assert_equal 2, Recipes::Search.call(relation: Recipe.published, query: "zombie", limit: 2).size
+    assert_equal [], Recipes::Search.call(relation: Recipe.published, query: "qqqqxyz")
+    assert_equal [], Recipes::Search.call(relation: Recipe.published, query: " ")
+  end
+
+  test "falls back to similar names on misspelled queries" do
+    recipe = Recipe.create!(user: @other, name: "Caipirinha", is_public: true)
+
+    assert_equal [ recipe ], Recipes::Search.call(relation: Recipe.published, query: "caipirina")
   end
 end

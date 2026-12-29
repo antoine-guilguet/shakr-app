@@ -1,0 +1,22 @@
+<% if notes.any? %>
+  <ul class="recipe-notes">
+    <% notes.each do |note| %>
+      <li class="recipe-note">
+        <div class="recipe-note-header">
+          <time datetime="<%= note.created_at.iso8601 %>"><%= note.created_at.to_date.to_fs(:long) %></time>
+          <% if note.rating %>
+            <span class="recipe-note-rating" aria-label="Rated <%= note.rating %> out of 5"><%= note.rating %>/5</span>
+          <% end %>
+        </div>
+        <p class="recipe-note-body"><%= note.body %></p>
+        <%= button_to "Delete note",
+              recipe_note_path(recipe, note),
+              method: :delete,
+              class: "recipe-note-delete",
+              form: { data: { turbo_confirm: "Delete this note?" } } %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="ai-recipe-empty">No notes yet. Make it, then tell Shakr how it was.</p>
+<% end %>

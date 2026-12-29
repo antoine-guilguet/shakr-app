@@ -1,4 +1,4 @@
-<div class="recipes-ai-result-card">
+<div class="recipes-ai-result-card<%= " has-voice-dock" if user_signed_in? %>">
   <div class="ai-recipe">
     <div class="ai-recipe-header">
       <h2 class="ai-recipe-title"><%= @recipe.name.presence || "Untitled Cocktail" %></h2>
@@ -30,9 +30,21 @@
       <% end %>
     </div>
 
-    <div class="ai-recipe-body">
-      <%= render "show_ingredients_section", recipe: @recipe %>
-      <%= render "show_method_section", recipe: @recipe %>
-    </div>
+    <% if user_signed_in? %>
+      <nav class="recipe-tabs" aria-label="Recipe sections">
+        <%= link_to "Recipe", recipe_path(@recipe), class: "recipe-tab", aria: { current: ("page" if @tab == "recipe") } %>
+        <%= link_to "Your notes (#{@notes.size})", recipe_path(@recipe, tab: "notes"), class: "recipe-tab", aria: { current: ("page" if @tab == "notes") } %>
+      </nav>
+    <% end %>
+
+    <% if @tab == "notes" %>
+      <%= render "recipe_notes/list", recipe: @recipe, notes: @notes %>
+    <% else %>
+      <%= render "show_body", recipe: @recipe %>
+    <% end %>
   </div>
+
+  <% if user_signed_in? %>
+    <%= render "shared/voice_dock", recipe: @recipe %>
+  <% end %>
 </div>

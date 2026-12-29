@@ -1,4 +1,4 @@
-<div class="recipes-index">
+<div class="recipes-index<%= " has-voice-dock" if user_signed_in? %>">
   <div class="recipes-index-header">
     <h1>Cocktails</h1>
     <div class="recipes-index-header-actions">
@@ -38,5 +38,9 @@
     </div>
   <% else %>
     <p class="recipes-index-empty">No recipes yet. Start by creating one.</p>
+  <% end %>
+
+  <% if user_signed_in? %>
+    <%= render "shared/voice_dock" %>
   <% end %>
 </div>

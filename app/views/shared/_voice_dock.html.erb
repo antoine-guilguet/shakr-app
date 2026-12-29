@@ -1,0 +1,13 @@
+<%# locals: (recipe: nil) %>
+<div class="voice-dock" data-controller="voice-dock" data-voice-dock-recipe-id-value="<%= recipe&.id %>" data-phase="idle">
+  <p class="voice-dock-error" data-voice-dock-target="error" role="alert" hidden></p>
+  <div class="voice-dock-controls">
+    <%= link_to voice_path(autostart: 1), class: "voice-dock-link", data: { voice_dock_target: "link" } do %>
+      <span data-voice-dock-target="label" role="status">Talk to Shakr</span>
+      <span class="voice-dock-hint" data-voice-dock-target="hint" hidden>Back to Shakr</span>
+    <% end %>
+    <button type="button" class="voice-dock-end" data-voice-dock-target="end" data-action="voice-dock#end" aria-label="End conversation" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" /></svg>
+    </button>
+  </div>
+</div>

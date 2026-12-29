@@ -7,18 +7,13 @@ class RecipesController < ApplicationController
   def index
     @visibility_filter = params[:visibility].presence_in(%w[public private]) || "all"
 
-    @recipes = case @visibility_filter
-    when "public"
-      Recipe.where(is_public: true).order(updated_at: :desc)
-    when "private"
-      Recipe.where(user_id: current_user.id).order(updated_at: :desc)
-    else
-      Recipe
-        .where(user_id: current_user.id)
-        .or(Recipe.where(is_public: true))
-        .distinct
-        .order(updated_at: :desc)
+    scope = case @visibility_filter
+    when "public" then Recipe.published
+    when "private" then current_user.recipes
+    else Recipe.visible_to(current_user)
     end
+
+    @recipes = scope.order(updated_at: :desc)
   end
 
   def new
@@ -27,17 +22,21 @@ class RecipesController < ApplicationController
   end
 
   def create
-    @recipe = Recipe.new(recipe_params.merge(user_id: current_user.id))
+    @recipe = current_user.recipes.new(recipe_params)
 
     if @recipe.save
       redirect_to @recipe, notice: "Recipe created successfully."
     else
       ensure_recipe_ingredient_rows
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
   def show
+    return unless user_signed_in?
+
+    @notes = @recipe.recipe_notes.where(user: current_user).newest_first.to_a
+    @tab = params[:tab] == "notes" ? "notes" : "recipe"
   end
 
   def edit
@@ -49,7 +48,7 @@ class RecipesController < ApplicationController
       redirect_to @recipe, notice: "Recipe updated successfully."
     else
       ensure_recipe_ingredient_rows
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
 
@@ -61,20 +60,16 @@ class RecipesController < ApplicationController
   private
 
   def set_recipe_for_show
-    @recipe = Recipe.includes(recipe_ingredients: :ingredient).find_by(id: params[:id])
-    unless @recipe
-      redirect_to root_path, alert: "Recipe not found."
-      return
-    end
-
-    return if @recipe.is_public?
-    return if user_signed_in? && @recipe.user_id == current_user.id
+    @recipe = Recipe.visible_to(current_user)
+      .includes(recipe_ingredients: :ingredient)
+      .find_by(id: params[:id])
+    return if @recipe
 
     redirect_to root_path, alert: "Recipe not found."
   end
 
   def set_recipe_for_owner
-    @recipe = Recipe.find_by(id: params[:id], user_id: current_user.id)
+    @recipe = current_user.recipes.find_by(id: params[:id])
     return if @recipe
 
     redirect_to recipes_path, alert: "Recipe not found."

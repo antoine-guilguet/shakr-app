@@ -34,6 +34,28 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "index, show, new and edit render" do
+    [ recipes_path, recipe_path(recipes(:one)), new_recipe_path, edit_recipe_path(recipes(:one)) ].each do |path|
+      get path
+      assert_response :success, path
+    end
+  end
+
+  test "invalid recipe re-renders the form" do
+    post recipes_path, params: { recipe: { name: "Bad", recipe_ingredients_attributes: { "0" => { amount: "1", unit: "oz" } } } }
+    assert_response :unprocessable_content
+  end
+
+  test "private recipe of another user is hidden, including from guests" do
+    recipes(:two).update!(is_public: false)
+    get recipe_path(recipes(:two))
+    assert_redirected_to root_path
+
+    sign_out @user
+    get recipe_path(recipes(:two))
+    assert_redirected_to root_path
+  end
+
   test "phones can reach the create and edit forms" do
     headers = { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" }
 
@@ -69,31 +91,5 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to recipes_path
-  end
-
-  test "signed in pages render the phone tab bar and a single voice button" do
-    [ recipes_path, recipe_path(recipes(:one)), voice_path, edit_user_registration_path ].each do |path|
-      get path
-
-      assert_response :success
-      assert_select "nav.tab-bar a", 2
-      assert_select ".voice-agent-fab", 1
-    end
-  end
-
-  test "signed out pages have no tab bar" do
-    sign_out @user
-    get root_path
-
-    assert_response :success
-    assert_select "nav.tab-bar", 0
-    assert_select ".voice-agent-fab", 0
-  end
-
-  test "flash messages are driven by the flash controller" do
-    delete recipe_path(recipes(:one))
-    follow_redirect!
-
-    assert_select ".flash[data-controller='flash']", text: "Recipe deleted successfully."
   end
 end

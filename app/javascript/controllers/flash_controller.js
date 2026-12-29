@@ -1,26 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Runs on every Turbo visit, unlike a DOMContentLoaded listener.
-export default class extends Controller {
-  static values = { duration: { type: Number, default: 4000 } }
+const VISIBLE_MS = 3000
+const FADE_MS = 350 // matches the .flash transition
 
+// Slides a flash message in, then removes it after a few seconds.
+export default class extends Controller {
   connect() {
-    this.enterFrame = requestAnimationFrame(() => {
-      this.element.getBoundingClientRect() // flush styles so the entrance animates
-      this.element.classList.add("flash--visible")
-    })
-    this.hideTimeout = setTimeout(() => this.dismiss(), this.durationValue)
+    this.frame = requestAnimationFrame(() => this.element.classList.add("flash--visible"))
+    this.hideTimer = setTimeout(() => this.hide(), VISIBLE_MS)
   }
 
   disconnect() {
-    cancelAnimationFrame(this.enterFrame)
-    clearTimeout(this.hideTimeout)
-    clearTimeout(this.removeTimeout)
+    cancelAnimationFrame(this.frame)
+    clearTimeout(this.hideTimer)
+    clearTimeout(this.removeTimer)
   }
 
-  dismiss() {
-    clearTimeout(this.hideTimeout)
+  hide() {
     this.element.classList.remove("flash--visible")
-    this.removeTimeout = setTimeout(() => this.element.remove(), 400)
+    this.removeTimer = setTimeout(() => this.element.remove(), FADE_MS)
   }
 }

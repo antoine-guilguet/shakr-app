@@ -13,9 +13,20 @@ module Recipes
       new(user:, input:).call
     end
 
-    # Used by UpdateOrForkFromAgent to validate merged input without persisting.
+    # Validates and normalizes raw input without persisting.
     def self.attributes_from_input(input)
-      new(user: nil, input: input).send(:normalize_attributes)
+      new(user: nil, input:).normalize_attributes
+    end
+
+    def self.build_ingredients(recipe, rows)
+      rows.each_with_index do |row, index|
+        recipe.recipe_ingredients.build(
+          ingredient: Ingredient.find_or_create_by_name!(row[:name], kind: :mixer),
+          amount: row[:quantity],
+          unit: row[:unit],
+          position: index
+        )
+      end
     end
 
     def initialize(user:, input:)
@@ -26,39 +37,16 @@ module Recipes
     def call
       attributes = normalize_attributes
 
-      recipe = nil
       Recipe.transaction do
-        recipe = Recipe.new(
-          user: @user,
-          name: attributes[:name],
-          description: attributes[:description],
-          tags: attributes[:tags],
-          steps: attributes[:steps],
-          glassware: attributes[:glassware],
-          garnish: attributes[:garnish],
-          is_public: attributes[:is_public]
-        )
-
-        attributes[:ingredients].each_with_index do |ingredient_attrs, index|
-          ingredient = Ingredient.find_or_create_by_name!(ingredient_attrs[:name], kind: :mixer)
-          recipe.recipe_ingredients.build(
-            ingredient: ingredient,
-            amount: ingredient_attrs[:quantity],
-            unit: ingredient_attrs[:unit],
-            position: index
-          )
-        end
-
+        recipe = Recipe.new(user: @user, **attributes.except(:ingredients))
+        self.class.build_ingredients(recipe, attributes[:ingredients])
         recipe.save!
+        recipe
       end
-
-      recipe
     rescue ActiveRecord::RecordInvalid => e
       details = e.record.errors.full_messages
       raise ValidationError.new("Recipe could not be saved.", details: details)
     end
-
-    private
 
     def normalize_attributes
       name = @input["name"].to_s.strip
@@ -78,6 +66,8 @@ module Recipes
         ingredients: ingredients
       }
     end
+
+    private
 
     def normalize_tags(value)
       if value.is_a?(String)

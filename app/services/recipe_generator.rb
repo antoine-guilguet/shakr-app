@@ -1,11 +1,5 @@
-require "json"
-
 class RecipeGenerator
   class Error < StandardError; end
-
-  DEFAULT_MODEL = Rails.configuration.x.openai&.model || ENV.fetch("OPENAI_MODEL", "gpt-4.1-mini")
-
-  ALLOWED_UNITS = %w[ml cl oz dash piece tsp].freeze
 
   SYSTEM_PROMPT = <<~PROMPT.freeze
     You are an expert cocktail bartender and recipe developer.
@@ -70,7 +64,7 @@ class RecipeGenerator
     started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     response = client.chat(
       parameters: {
-        model: "gpt-5.1",
+        model: Rails.configuration.x.openai.model,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
@@ -141,7 +135,7 @@ class RecipeGenerator
       next if name.blank? || quantity <= 0
 
       unit = unit.downcase
-      unit = "ml" unless ALLOWED_UNITS.include?(unit)
+      unit = "ml" unless RecipeIngredient::UNITS.include?(unit)
 
       {
         name:,

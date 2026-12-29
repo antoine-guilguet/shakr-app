@@ -11,7 +11,6 @@
 
     <%= yield :head %>
 
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
@@ -21,18 +20,12 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="<%= body_classes %>">
+  <body>
     <%= render "shared/navbar" %>
     <div class="flash-container">
       <% flash.each do |type, message| %>
         <% next if message.blank? %>
-        <div
-          class="flash <%= "flash-#{type}" %>"
-          role="status"
-          data-controller="flash"
-          data-action="click->flash#dismiss"
-          data-turbo-temporary
-        >
+        <div class="flash flash-<%= type %>" data-controller="flash" data-turbo-temporary>
           <span><%= message %></span>
         </div>
       <% end %>
@@ -44,11 +37,6 @@
       <main class="app-shell">
         <%= yield %>
       </main>
-    <% end %>
-
-    <% if user_signed_in? %>
-      <%= render "shared/tab_bar" %>
-      <%= render "shared/voice_agent_fab", mode: :link unless controller_name == "voice" %>
     <% end %>
   </body>
 </html>

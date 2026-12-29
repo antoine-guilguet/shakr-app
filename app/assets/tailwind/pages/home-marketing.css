@@ -2,7 +2,7 @@
   .homepage-hero {
     position: relative;
     /* svh: stays put when the browser toolbar collapses */
-    min-height: calc(100svh - var(--navbar-height) - var(--bottom-dock));
+    min-height: calc(100svh - var(--navbar-height));
     display: flex;
     flex-direction: column;
     justify-content: flex-start;

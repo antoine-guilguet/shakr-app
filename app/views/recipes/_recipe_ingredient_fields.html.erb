@@ -13,7 +13,7 @@
     </div>
     <div class="recipe-form-field recipe-form-field-compact">
       <%= f.label :amount, "Amount", class: "recipe-form-label" %>
-      <%= f.number_field :amount, class: "recipe-form-input", step: "any", min: 0, placeholder: "e.g. 2" %>
+      <%= f.number_field :amount, class: "recipe-form-input", step: "any", min: 0, inputmode: "decimal", placeholder: "e.g. 2" %>
     </div>
     <div class="recipe-form-field recipe-form-field-compact">
       <%= f.label :unit, "Unit", class: "recipe-form-label" %>
@@ -24,8 +24,9 @@
     </div>
     <div class="recipe-form-field recipe-form-field-compact recipe-form-ingredient-remove">
       <span class="recipe-form-label recipe-form-label-spacer" aria-hidden="true">&nbsp;</span>
-      <button type="button" class="btn-secondary recipe-form-ingredient-remove-btn" data-action="nested-form#remove">
-        Remove
+      <button type="button" class="btn-secondary recipe-form-ingredient-remove-btn" data-action="nested-form#remove" aria-label="Remove ingredient">
+        <span class="recipe-form-ingredient-remove-icon" aria-hidden="true">&times;</span>
+        <span class="recipe-form-ingredient-remove-text">Remove</span>
       </button>
     </div>
   </div>

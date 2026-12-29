@@ -5,9 +5,11 @@
   }
 
   .recipe-tab {
-    padding: 0.6rem 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     border-bottom: 1px solid transparent;
-    font-size: 0.72rem;
+    font-size: var(--fs-body);
     letter-spacing: 0.06em;
     color: var(--shakr-cream-dark);
     text-decoration: none;
@@ -41,7 +43,7 @@
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    font-size: 0.68rem;
+    font-size: var(--fs-small);
     color: var(--shakr-cream-dark);
   }
 
@@ -60,8 +62,8 @@
 
   .recipe-note-delete {
     margin-top: 0.4rem;
-    padding: 0.4rem 0;
-    font-size: 0.68rem;
+    min-height: 2.75rem;
+    font-size: var(--fs-small);
     color: var(--shakr-cream-dark);
     cursor: pointer;
   }

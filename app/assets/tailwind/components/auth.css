@@ -1,10 +1,9 @@
 @layer components {
   .auth-page {
-    min-height: calc(100dvh - 4.25rem);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem 0.7rem 1.35rem;
+    padding: 1.25rem 0;
   }
 
   .auth-card {
@@ -50,32 +49,34 @@
 
   .auth-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
     gap: 0.9rem;
   }
 
   .auth-field {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 0.38rem;
   }
 
   .auth-label {
-    font-size: 0.58rem;
+    font-size: var(--fs-label);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--shakr-text-muted);
   }
 
   .auth-input {
+    width: 100%;
     border-radius: 999px;
     border: 1px solid rgba(201, 136, 58, 0.4);
     background: rgba(240, 232, 216, 0.03);
-    min-height: 2.9rem;
+    min-height: 3rem;
     padding: 0.74rem 1.05rem;
     font-family: "DM Mono", monospace;
-    font-size: 0.68rem;
-    letter-spacing: 0.07em;
+    font-size: var(--fs-input);
+    letter-spacing: 0.02em;
     color: var(--shakr-cream);
     outline: none;
     transition: border-color 0.25s ease, background 0.25s ease, transform 0.1s ease;
@@ -85,7 +86,7 @@
     color: var(--shakr-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    font-size: 0.58rem;
+    font-size: var(--fs-label);
   }
 
   .auth-input:focus {
@@ -95,7 +96,7 @@
   }
 
   .auth-help {
-    font-size: 0.58rem;
+    font-size: var(--fs-label);
     color: var(--shakr-text-muted);
     letter-spacing: 0.06em;
     margin-top: 0.1rem;
@@ -109,7 +110,10 @@
   }
 
   .auth-inline-link {
-    font-size: 0.58rem;
+    /* 44px tap area without moving the label */
+    padding: 0.9rem 0.5rem;
+    margin: -0.9rem -0.5rem;
+    font-size: var(--fs-label);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--shakr-amber);
@@ -127,16 +131,18 @@
   .auth-remember-label {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    font-size: 0.6rem;
+    min-height: 2.75rem;
+    gap: 0.7rem;
+    font-size: var(--fs-label);
     color: var(--shakr-text-muted);
     letter-spacing: 0.04em;
   }
 
   .auth-remember-label input[type="checkbox"] {
-    width: 0.9rem;
-    height: 0.9rem;
+    width: 1.35rem;
+    height: 1.35rem;
     border-radius: 0.25rem;
+    accent-color: var(--shakr-amber);
   }
 
   .auth-actions {
@@ -147,11 +153,11 @@
     width: 100%;
     border-radius: 999px;
     border: none;
-    min-height: 2.95rem;
+    min-height: 3.1rem;
     padding: 0.7rem 1rem;
-    font-size: 0.68rem;
+    font-size: var(--fs-body);
     font-family: "DM Mono", monospace;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     background: linear-gradient(135deg, var(--shakr-amber), #f6b96a);
     color: #140f0a;
@@ -173,12 +179,20 @@
 
   .auth-footer {
     margin-top: 1.15rem;
-    font-size: 0.56rem;
+    font-size: var(--fs-label);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--shakr-text-muted);
     position: relative;
     z-index: 1;
+  }
+
+  .auth-footer a,
+  .auth-footer button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    cursor: pointer;
   }
 
   .auth-link {
@@ -200,7 +214,7 @@
 
   #error_explanation h2 {
     margin: 0;
-    font-size: 0.58rem;
+    font-size: var(--fs-label);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: #fca5a5;
@@ -209,16 +223,12 @@
   #error_explanation ul {
     margin: 0.5rem 0 0;
     padding-left: 1rem;
-    font-size: 0.62rem;
+    font-size: var(--fs-small);
     line-height: 1.45;
     color: var(--shakr-cream);
   }
 
   @media (min-width: 30rem) {
-    .auth-page {
-      padding: 1.4rem 1rem 1.5rem;
-    }
-
     .auth-card {
       width: min(100%, 31rem);
       padding: 1.6rem 1.4rem 1.4rem;
@@ -227,6 +237,7 @@
 
   @media (min-width: 48rem) {
     .auth-page {
+      min-height: calc(100dvh - 4.25rem);
       padding: 2.5rem 1.5rem;
     }
 
@@ -246,24 +257,24 @@
     }
 
     .auth-label {
-      font-size: 0.62rem;
+      font-size: var(--fs-small);
     }
 
     .auth-input {
       min-height: auto;
       padding: 0.8rem 1.3rem;
-      font-size: 0.68rem;
+      font-size: var(--fs-input);
     }
 
     .auth-button {
       min-height: auto;
       padding: 0.9rem 1.4rem;
-      font-size: 0.7rem;
+      font-size: var(--fs-body);
     }
 
     .auth-footer {
       margin-top: 1.8rem;
-      font-size: 0.62rem;
+      font-size: var(--fs-small);
     }
   }
 

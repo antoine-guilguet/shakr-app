@@ -6,10 +6,22 @@
     --shakr-cream: #f0e8d8;
     --shakr-cream-dark: #d4c5a9;
     --shakr-smoke: #1a1714;
-    --shakr-text-muted: #7a6e60;
-    --container-pad-x: 1rem;
-    --section-pad-y: 2.25rem;
+    --shakr-text-muted: #9a8d7c;
+    --page-gutter: 1rem;
+    /* Never let content slide under a notch in landscape. */
+    --container-pad-x: max(var(--page-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+    --section-pad-y: 1.5rem;
     --content-max: 72rem;
+
+    /* Type scale: readable at arm's length on phones, denser from md up. */
+    --fs-label: 0.72rem;
+    --fs-small: 0.78rem;
+    --fs-body: 0.9rem;
+    --fs-lead: 0.95rem;
+    /* Below 16px, iOS Safari zooms the page when a field is focused. */
+    --fs-input: 1rem;
+
+    --navbar-height: 3.75rem;
   }
 
   *,
@@ -21,12 +33,28 @@
   html {
     background: var(--shakr-black);
     color: var(--shakr-cream);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--navbar-height) + env(safe-area-inset-top) + 0.75rem);
+  }
+
+  html:has(.voice-dock) {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  a,
+  button,
+  summary,
+  label {
+    touch-action: manipulation;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100dvh;
+    overflow-x: clip;
+    overflow-wrap: break-word;
     background: transparent;
     font-family: "DM Mono", monospace;
     position: relative;
@@ -36,14 +64,26 @@
   /* Breakpoint policy: md >= 768px, lg >= 1024px, xl >= 1280px. */
   @media (min-width: 48rem) {
     :root {
-      --container-pad-x: 1.5rem;
+      --page-gutter: 1.5rem;
       --section-pad-y: 3rem;
+      --fs-label: 0.6rem;
+      --fs-small: 0.64rem;
+      --fs-body: 0.7rem;
+      --fs-lead: 0.78rem;
+      --fs-input: 0.7rem;
+    }
+  }
+
+  /* Tablets still zoom on small inputs, whatever their width. */
+  @media (pointer: coarse) {
+    :root {
+      --fs-input: 1rem;
     }
   }
 
   @media (min-width: 64rem) {
     :root {
-      --container-pad-x: 2.5rem;
+      --page-gutter: 2.5rem;
       --section-pad-y: 4rem;
     }
   }
@@ -61,7 +101,26 @@
   .app-shell {
     width: min(100%, var(--content-max));
     margin: 0 auto;
-    padding: 0 var(--container-pad-x) var(--section-pad-y);
+    padding: 0 var(--container-pad-x) calc(var(--section-pad-y) + env(safe-area-inset-bottom));
   }
 }
 
+@media (hover: none) {
+  /* Touch screens keep :hover after a tap: don't leave elements lifted. */
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .auth-button:hover,
+  .recipes-index-card:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

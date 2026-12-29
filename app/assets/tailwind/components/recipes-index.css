@@ -1,54 +1,65 @@
 @layer components {
   .recipes-index {
     padding: var(--section-pad-y) 0;
-    border-top: 1px solid rgba(201, 136, 58, 0.12);
   }
 
   .recipes-index-header {
-    margin: 0 auto 1.4rem;
-    display: flex;
-    flex-wrap: wrap;
+    margin: 0 auto 1.25rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.85rem 1rem;
+    gap: 0.9rem;
   }
 
   .recipes-index-header h1 {
     margin: 0;
-    flex: 1 1 auto;
-    min-width: min(100%, 12rem);
     font-family: "Cormorant Garamond", serif;
-    font-size: 1.65rem;
+    font-size: 2rem;
+    line-height: 1.1;
     font-weight: 300;
     font-style: italic;
     color: var(--shakr-cream);
   }
 
+  /* Phones: "Create" sits beside the title, filters take the next row. */
   .recipes-index-header-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.65rem 0.85rem;
-    flex: 0 1 auto;
-    min-width: 0;
+    display: contents;
   }
 
+  /* Quieter than the voice button, which stays the main way in. */
+  @media (max-width: 47.99rem) {
+    .recipes-index-create,
+    .recipes-index-create:hover {
+      padding: 0.6rem 1rem;
+      border: 1px solid rgba(201, 136, 58, 0.45);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--shakr-amber-light);
+    }
+  }
+
+  /* Phones: full-width segmented control */
   .recipes-index-filters {
+    grid-column: 1 / -1;
     margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    border: 1px solid rgba(201, 136, 58, 0.28);
   }
 
   .recipes-index-filter {
-    min-height: 2.35rem;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 0.4rem 0.8rem;
     border-radius: 999px;
-    border: 1px solid rgba(201, 136, 58, 0.35);
-    font-size: 0.58rem;
-    letter-spacing: 0.14em;
+    border: 1px solid transparent;
+    font-size: var(--fs-label);
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--shakr-text-muted);
     text-decoration: none;
@@ -57,48 +68,12 @@
 
   .recipes-index-filter:hover {
     color: var(--shakr-cream);
-    border-color: rgba(201, 136, 58, 0.55);
   }
 
   .recipes-index-filter--active {
     color: var(--shakr-cream);
     border-color: rgba(201, 136, 58, 0.55);
-    background: rgba(201, 136, 58, 0.12);
-  }
-
-  /* One row: title + filters (mobile has no Create button in header) */
-  @media (max-width: 47.99rem) {
-    .recipes-index-header {
-      flex-wrap: nowrap;
-      gap: 0.5rem 0.65rem;
-    }
-
-    .recipes-index-header h1 {
-      min-width: 0;
-      flex: 1 1 auto;
-      font-size: 1.35rem;
-      line-height: 1.15;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .recipes-index-header-actions {
-      flex-wrap: nowrap;
-      flex: 0 0 auto;
-    }
-
-    .recipes-index-filters {
-      flex-wrap: nowrap;
-      gap: 0.35rem;
-    }
-
-    .recipes-index-filter {
-      min-height: 1rem;
-      padding: 0.32rem 0.55rem;
-      font-size: 0.52rem;
-      letter-spacing: 0.1em;
-    }
+    background: rgba(201, 136, 58, 0.16);
   }
 
   .recipes-index-list {
@@ -146,22 +121,22 @@
     flex: 1;
     min-width: 0;
     font-family: "Cormorant Garamond", serif;
-    font-size: 1.2rem;
-    font-weight: 300;
+    font-size: 1.5rem;
+    font-weight: 400;
     color: var(--shakr-cream);
     line-height: 1.25;
   }
 
   .recipes-index-description {
     margin-top: 0.35rem;
-    font-size: 0.68rem;
-    line-height: 1.75;
+    font-size: var(--fs-body);
+    line-height: 1.6;
     color: var(--shakr-text-muted);
-    letter-spacing: 0.05em;
+    letter-spacing: 0.01em;
   }
 
   .recipes-index-tags {
-    margin-top: 0.9rem;
+    margin-top: 0.8rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -171,23 +146,30 @@
     padding: 0.22rem 0.7rem;
     border-radius: 999px;
     border: 1px solid rgba(201, 136, 58, 0.4);
-    font-size: 0.58rem;
-    letter-spacing: 0.12em;
+    font-size: var(--fs-label);
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--shakr-text-muted);
   }
 
   .recipes-index-empty {
     margin: 0 auto;
-    font-size: 0.72rem;
+    font-size: var(--fs-body);
     line-height: 1.9;
     color: var(--shakr-text-muted);
     letter-spacing: 0.05em;
   }
 
   @media (min-width: 48rem) {
+    .recipes-index {
+      border-top: 1px solid rgba(201, 136, 58, 0.12);
+    }
+
     .recipes-index-header {
       margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 1rem 1.25rem;
     }
 
@@ -196,7 +178,31 @@
     }
 
     .recipes-index-header-actions {
+      display: flex;
+      align-items: center;
       gap: 0.85rem 1rem;
+    }
+
+    .recipes-index-filters {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0;
+      border: none;
+    }
+
+    .recipes-index-filter {
+      min-height: 2.35rem;
+      border-color: rgba(201, 136, 58, 0.35);
+      letter-spacing: 0.14em;
+    }
+
+    .recipes-index-filter--active {
+      border-color: rgba(201, 136, 58, 0.55);
+    }
+
+    .recipes-index-title {
+      font-size: 1.2rem;
+      font-weight: 300;
     }
 
     .recipes-index-list {

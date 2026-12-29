@@ -2,9 +2,7 @@
   <div class="recipes-index-header">
     <h1>Cocktails</h1>
     <div class="recipes-index-header-actions">
-      <% if !mobile_device? %>
-        <%= link_to "Create recipe", new_recipe_path, class: "btn-primary" %>
-      <% end %>
+      <%= link_to "Create recipe", new_recipe_path, class: "btn-primary recipes-index-create" %>
       <div class="recipes-index-filters" role="navigation" aria-label="Filter recipes">
         <%= link_to "All", recipes_path, class: recipes_index_filter_class(@visibility_filter, "all") %>
         <%= link_to "Public", recipes_path(visibility: "public"), class: recipes_index_filter_class(@visibility_filter, "public") %>

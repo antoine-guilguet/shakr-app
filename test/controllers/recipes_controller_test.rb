@@ -56,17 +56,21 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
-  test "new redirects to voice on mobile user agent" do
-    get new_recipe_path, headers: { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" }
+  test "phones can reach the create and edit forms" do
+    headers = { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" }
 
-    assert_redirected_to voice_path
-  end
+    get recipes_path, headers: headers
+    assert_select "a[href=?]", new_recipe_path
 
-  test "edit redirects to voice on mobile user agent" do
-    recipe = recipes(:one)
-    get edit_recipe_path(recipe), headers: { "User-Agent" => "Mozilla/5.0 (Android 14; Mobile)" }
+    get recipe_path(recipes(:one)), headers: headers
+    assert_select "a[href=?]", edit_recipe_path(recipes(:one))
 
-    assert_redirected_to voice_path
+    [ new_recipe_path, edit_recipe_path(recipes(:one)) ].each do |path|
+      get path, headers: headers
+
+      assert_response :success
+      assert_select "form.recipe-form"
+    end
   end
 
   test "owner can destroy own recipe" do

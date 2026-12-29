@@ -18,51 +18,13 @@ module Tools
             type: "integer",
             description: "Database id of the recipe to update (from recipes_search)."
           },
-          name: {
-            type: "string",
-            description: "Recipe name."
-          },
-          description: {
-            type: "string",
-            description: "Optional recipe description."
-          },
-          tags: {
-            type: "array",
-            items: { type: "string" },
-            description: "Optional short descriptors."
-          },
-          ingredients: {
-            type: "array",
-            description: "Full list of ingredients for the recipe.",
-            items: {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                name: { type: "string" },
-                quantity: { type: "number" },
-                unit: { type: "string", enum: RecipeIngredient::UNITS }
-              },
-              required: [ "name", "quantity", "unit" ]
+          **SaveRecipeTool::RECIPE_PROPERTIES.deep_merge(
+            ingredients: { description: "Full list of ingredients for the recipe." },
+            is_public: {
+              description: "Whether this recipe should be public (only applies when updating your own recipe; " \
+                "forked copies default to private unless you set this to true)."
             }
-          },
-          steps: {
-            type: "array",
-            items: { type: "string" },
-            description: "Ordered preparation steps."
-          },
-          glassware: {
-            type: "string",
-            description: "Optional serving glassware."
-          },
-          garnish: {
-            type: "string",
-            description: "Optional garnish."
-          },
-          is_public: {
-            type: "boolean",
-            description: "Whether this recipe should be public (only applies when updating your own recipe; " \
-              "forked copies default to private unless you set this to true)."
-          }
+          )
         },
         required: [ "recipe_id", "name", "ingredients", "steps" ]
       }
@@ -70,20 +32,11 @@ module Tools
 
     def call(user:, input:)
       result = Recipes::UpdateOrForkFromAgent.call(user: user, input: input)
-      recipe = Recipe.includes(recipe_ingredients: :ingredient).find(result.recipe.id)
 
       {
         ok: true,
         forked: result.forked,
-        recipe: {
-          id: recipe.id,
-          name: recipe.name,
-          is_public: recipe.is_public?,
-          description: recipe.description.to_s,
-          url: Rails.application.routes.url_helpers.recipe_path(recipe),
-          ingredients: ingredient_lines_for(recipe),
-          steps_preview: Array(recipe.steps).map(&:to_s).map(&:strip).reject(&:blank?)
-        }
+        recipe: recipe_card_payload(result.recipe)
       }
     rescue Recipes::CreateFromAgent::ValidationError => e
       {
@@ -91,26 +44,6 @@ module Tools
         error: e.message,
         details: e.details
       }
-    end
-
-    private
-
-    def ingredient_lines_for(recipe)
-      recipe.recipe_ingredients.map do |ri|
-        name = ri.ingredient&.name.to_s.strip
-        next if name.blank?
-
-        qty = ri.amount
-        qty_str =
-          if qty.nil?
-            ""
-          else
-            qty.to_s.sub(/\.0+\z/, "").sub(/\.\z/, "")
-          end
-
-        unit = ri.unit.to_s.strip
-        [ qty_str, unit, name ].map(&:to_s).reject(&:blank?).join(" ").strip
-      end.compact
     end
   end
 end

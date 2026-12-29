@@ -1,0 +1,90 @@
+@layer components {
+  .voice-dock {
+    position: fixed;
+    inset: auto 0 max(1rem, env(safe-area-inset-bottom));
+    z-index: 150;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: 0 1rem;
+    pointer-events: none;
+  }
+
+  .voice-dock [hidden] {
+    display: none;
+  }
+
+  .voice-dock-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    pointer-events: auto;
+  }
+
+  .voice-dock-link {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.2rem;
+    min-width: 11rem;
+    min-height: 3.25rem;
+    padding: 0.6rem 1.5rem;
+    border-radius: 999px;
+    background: var(--shakr-amber);
+    color: var(--shakr-black);
+    font-size: 0.8rem;
+    line-height: 1.3;
+    text-decoration: none;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .voice-dock-link:hover {
+    background: var(--shakr-amber-light);
+  }
+
+  .voice-dock-hint {
+    font-size: 0.7rem;
+  }
+
+  .voice-dock-end {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid rgba(201, 136, 58, 0.6);
+    border-radius: 50%;
+    background: var(--shakr-smoke);
+    color: var(--shakr-amber-light);
+    cursor: pointer;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .voice-dock-end svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    fill: currentColor;
+  }
+
+  .voice-dock-link:focus-visible,
+  .voice-dock-end:focus-visible {
+    outline: 2px solid var(--shakr-cream);
+    outline-offset: 3px;
+  }
+
+  .voice-dock-error {
+    margin: 0;
+    max-width: 40ch;
+    padding: 0.6rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--shakr-smoke);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--shakr-cream);
+  }
+
+  .has-voice-dock {
+    padding-bottom: max(7rem, calc(6rem + env(safe-area-inset-bottom)));
+  }
+}

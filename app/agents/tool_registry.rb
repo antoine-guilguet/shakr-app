@@ -18,9 +18,11 @@ class ToolRegistry
   def self.default
     new.tap do |r|
       r.register(Tools::RecipesSearchTool.new)
+      r.register(Tools::GetRecipeTool.new)
       r.register(Tools::CreateAiRecipeTool.new)
       r.register(Tools::SaveRecipeTool.new)
       r.register(Tools::UpdateRecipeTool.new)
+      r.register(Tools::AddRecipeNoteTool.new)
       r.register(Tools::UiStateUpdateTool.new)
     end
   end

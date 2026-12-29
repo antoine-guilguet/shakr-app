@@ -1,5 +1,53 @@
 module Tools
   class SaveRecipeTool < BaseTool
+    # Also reused by UpdateRecipeTool.
+    RECIPE_PROPERTIES = {
+      name: {
+        type: "string",
+        description: "Recipe name."
+      },
+      description: {
+        type: "string",
+        description: "Optional recipe description."
+      },
+      tags: {
+        type: "array",
+        items: { type: "string" },
+        description: "Optional short descriptors."
+      },
+      ingredients: {
+        type: "array",
+        description: "List of ingredients for the recipe.",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            name: { type: "string" },
+            quantity: { type: "number" },
+            unit: { type: "string", enum: RecipeIngredient::UNITS }
+          },
+          required: [ "name", "quantity", "unit" ]
+        }
+      },
+      steps: {
+        type: "array",
+        items: { type: "string" },
+        description: "Ordered preparation steps."
+      },
+      glassware: {
+        type: "string",
+        description: "Optional serving glassware."
+      },
+      garnish: {
+        type: "string",
+        description: "Optional garnish."
+      },
+      is_public: {
+        type: "boolean",
+        description: "Whether this recipe should be public."
+      }
+    }.freeze
+
     def name = "save_recipe"
 
     def description
@@ -10,52 +58,7 @@ module Tools
       {
         type: "object",
         additionalProperties: false,
-        properties: {
-          name: {
-            type: "string",
-            description: "Recipe name."
-          },
-          description: {
-            type: "string",
-            description: "Optional recipe description."
-          },
-          tags: {
-            type: "array",
-            items: { type: "string" },
-            description: "Optional short descriptors."
-          },
-          ingredients: {
-            type: "array",
-            description: "List of ingredients for the recipe.",
-            items: {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                name: { type: "string" },
-                quantity: { type: "number" },
-                unit: { type: "string", enum: RecipeIngredient::UNITS }
-              },
-              required: [ "name", "quantity", "unit" ]
-            }
-          },
-          steps: {
-            type: "array",
-            items: { type: "string" },
-            description: "Ordered preparation steps."
-          },
-          glassware: {
-            type: "string",
-            description: "Optional serving glassware."
-          },
-          garnish: {
-            type: "string",
-            description: "Optional garnish."
-          },
-          is_public: {
-            type: "boolean",
-            description: "Whether this recipe should be public."
-          }
-        },
+        properties: RECIPE_PROPERTIES,
         required: [ "name", "ingredients", "steps" ]
       }
     end
@@ -69,7 +72,7 @@ module Tools
           id: recipe.id,
           name: recipe.name,
           is_public: recipe.is_public?,
-          url: Rails.application.routes.url_helpers.recipe_path(recipe)
+          url: recipe_url_path(recipe)
         }
       }
     rescue Recipes::CreateFromAgent::ValidationError => e

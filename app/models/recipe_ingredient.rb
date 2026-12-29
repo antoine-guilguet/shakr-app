@@ -10,6 +10,16 @@ class RecipeIngredient < ApplicationRecord
 
   before_validation :assign_position, on: :create, if: -> { position.nil? }
 
+  # e.g. "45 ml"
+  def quantity_label
+    [ amount&.to_s&.delete_suffix(".0"), unit ].compact_blank.join(" ")
+  end
+
+  # e.g. "45 ml Gin"
+  def to_line
+    "#{quantity_label} #{ingredient.name}"
+  end
+
   private
 
   def assign_position

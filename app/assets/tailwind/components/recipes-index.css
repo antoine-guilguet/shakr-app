@@ -185,11 +185,6 @@
     letter-spacing: 0.05em;
   }
 
-  .recipes-index-create-voice {
-    width: 100%;
-    text-align: center;
-  }
-
   @media (min-width: 48rem) {
     .recipes-index-header {
       margin-bottom: 2rem;
@@ -202,10 +197,6 @@
 
     .recipes-index-header-actions {
       gap: 0.85rem 1rem;
-    }
-
-    .recipes-index-create-voice {
-      width: auto;
     }
 
     .recipes-index-list {

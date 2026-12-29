@@ -1,9 +1,14 @@
 module Tools
+  # Lets the agent choose which immersive screen is displayed. Recipes themselves are never sent
+  # here: the UI already receives them from the recipe tools.
   class UiStateUpdateTool < BaseTool
+    SCREENS = %w[home recipe ingredients step note finish].freeze
+    MAX_ACTIONS = 3
+
     def name = "ui_state_update"
 
     def description
-      "Update the voice UI state with summary, suggested actions, and optional recipe suggestion."
+      "Choose the screen the user sees. Call it whenever the conversation moves to another moment."
     end
 
     def parameters_schema
@@ -11,163 +16,88 @@ module Tools
         type: "object",
         additionalProperties: false,
         properties: {
-          summary: {
+          screen: {
             type: "string",
-            description: "Short sentence describing what the assistant understood."
+            enum: SCREENS,
+            description: "Screen to display."
           },
-          phase: {
-            type: "string",
-            enum: %w[listening clarifying suggesting_recipe confirming_save done],
-            description: "Optional conversation phase."
-          },
-          display: {
-            type: "string",
-            enum: %w[overview steps],
-            description: "Optional UI hint for which recipe panel to show."
-          },
-          recipe_mode: {
-            type: "string",
-            enum: %w[preview howto],
-            description: "Optional recipe utterance mode (for UI mirroring)."
-          },
-          current_step_index: {
+          step_number: {
             type: "integer",
-            description: "Optional current step index (0-based) when guiding."
+            minimum: 1,
+            description: "Step being read, starting at 1. Required for the step screen."
           },
-          total_steps: {
-            type: "integer",
-            description: "Optional total number of steps when guiding."
+          note: {
+            type: "object",
+            additionalProperties: false,
+            description: "Required for the note screen: the note as you understood it, before saving.",
+            properties: {
+              body: { type: "string" },
+              rating: { type: "integer", minimum: RecipeNote::RATINGS.min, maximum: RecipeNote::RATINGS.max }
+            },
+            required: [ "body" ]
+          },
+          ingredients: {
+            type: "array",
+            items: { type: "string" },
+            description: "Only when quantities are adjusted for this time: the full list, one line each, e.g. '2 cl Campari'."
           },
           actions: {
             type: "array",
-            description: "Suggested next actions rendered as quick buttons.",
+            maxItems: MAX_ACTIONS,
+            description: "Optional quick replies to your question. Leave out to use the screen's default buttons.",
             items: {
               type: "object",
               additionalProperties: false,
               properties: {
-                id: { type: "string" },
-                label: { type: "string" },
-                utterance: { type: "string" }
+                label: { type: "string", description: "1 to 3 words." },
+                utterance: { type: "string", description: "What the user says by tapping it." }
               },
-              required: [ "id", "label", "utterance" ]
+              required: [ "label", "utterance" ]
             }
-          },
-          recipe: {
-            type: %w[object null],
-            description: "Optional recipe suggestion for the dedicated recipe panel.",
-            additionalProperties: false,
-            properties: {
-              name: { type: "string" },
-              description: { type: "string" },
-              badge: { type: "string" },
-              url: { type: "string" },
-              ingredients: {
-                type: "array",
-                items: { type: "string" }
-              },
-              steps_preview: {
-                type: "array",
-                items: { type: "string" }
-              }
-            },
-            required: [ "name" ]
           }
-        }
+        },
+        required: [ "screen" ]
       }
     end
 
     def call(user:, input:)
-      summary = input["summary"]
-      phase = input["phase"]
-      display = input["display"]
-      recipe_mode = input["recipe_mode"]
-      current_step_index = input["current_step_index"]
-      total_steps = input["total_steps"]
-      actions = input["actions"]
-      recipe = input["recipe"]
+      screen = input["screen"].to_s
+      raise Error, "screen must be one of: #{SCREENS.join(', ')}" unless SCREENS.include?(screen)
 
-      if summary.blank? && phase.blank? && actions.blank? && !input.key?("recipe")
-        raise Error, "At least one of summary, phase, actions, or recipe is required."
-      end
+      step_number = input["step_number"].to_i if input["step_number"]
+      raise Error, "step_number is required for the step screen" if screen == "step" && !step_number&.positive?
 
-      payload = {
+      note = normalize_note(input["note"])
+      raise Error, "note is required for the note screen" if screen == "note" && note.nil?
+
+      {
         ok: true,
-        summary: summary.to_s.strip.presence,
-        phase: phase.to_s.strip.presence,
-        display: display.to_s.strip.presence,
-        recipe_mode: recipe_mode.to_s.strip.presence,
-        current_step_index: current_step_index,
-        total_steps: total_steps,
-        actions: normalize_actions(actions)
-      }
-
-      # Only update/clear recipe when the caller explicitly included `recipe`.
-      # This avoids accidentally wiping steps/ingredients when sending a UI-only update.
-      payload[:recipe] = normalize_recipe(recipe) if input.key?("recipe")
-
-      payload
+        screen:,
+        step_number:,
+        note:,
+        ingredients: clean_lines(input["ingredients"]).presence,
+        actions: normalize_actions(input["actions"])
+      }.compact
     end
 
     private
 
+    def normalize_note(note)
+      return unless note.is_a?(Hash) && note["body"].present?
+
+      rating = note["rating"].to_i
+      { body: note["body"].to_s.strip, rating: (rating if RecipeNote::RATINGS.cover?(rating)) }
+    end
+
     def normalize_actions(actions)
-      return [] unless actions.is_a?(Array)
-
-      actions.filter_map do |action|
-        next unless action.is_a?(Hash)
-
-        id = action["id"].to_s.strip
-        label = action["label"].to_s.strip
-        utterance = action["utterance"].to_s.strip
-        next if id.blank? || label.blank? || utterance.blank?
-
-        { id:, label:, utterance: }
-      end
+      Array(actions).grep(Hash).filter_map do |action|
+        label, utterance = action.values_at("label", "utterance").map { |value| value.to_s.strip }
+        { label:, utterance: } if label.present? && utterance.present?
+      end.first(MAX_ACTIONS)
     end
 
-    def normalize_recipe(recipe)
-      return nil if recipe.nil?
-      return nil unless recipe.is_a?(Hash)
-
-      name = recipe["name"].to_s.strip
-      return nil if name.blank?
-
-      normalized = {
-        name:,
-        description: recipe["description"].to_s,
-        badge: recipe["badge"].to_s.presence,
-        url: recipe["url"].to_s.presence
-      }
-
-      # Important: only include these arrays when explicitly provided,
-      # otherwise we'd wipe existing UI state when the assistant sends partial recipe payloads.
-      if recipe.key?("ingredients") || recipe.key?(:ingredients)
-        normalized[:ingredients] = normalize_ingredients(recipe["ingredients"] || recipe[:ingredients])
-      end
-      if recipe.key?("steps_preview") || recipe.key?(:steps_preview)
-        normalized[:steps_preview] =
-          Array(recipe["steps_preview"] || recipe[:steps_preview]).map(&:to_s).map(&:strip).reject(&:blank?)
-      end
-
-      normalized
-    end
-
-    def normalize_ingredients(ingredients)
-      Array(ingredients).filter_map do |item|
-        if item.is_a?(Hash)
-          name = item["name"].to_s.strip.presence || item[:name].to_s.strip.presence
-          quantity = item["quantity"].presence || item[:quantity].presence
-          unit = item["unit"].to_s.strip.presence || item[:unit].to_s.strip.presence
-
-          next if name.blank?
-
-          parts = [ quantity, unit, name ].compact.map(&:to_s).map(&:strip).reject(&:blank?)
-          next parts.join(" ") if parts.any?
-        end
-
-        text = item.to_s.strip
-        text.presence
-      end
+    def clean_lines(lines)
+      Array(lines).map { |line| line.to_s.strip }.compact_blank
     end
   end
 end

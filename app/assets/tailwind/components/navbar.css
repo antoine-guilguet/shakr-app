@@ -23,45 +23,20 @@
     color: var(--shakr-amber);
   }
 
+  .navbar-link {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--shakr-cream-dark);
+    text-decoration: none;
+  }
+
+  .navbar-link:hover {
+    color: var(--shakr-amber-light);
+  }
+
   .navbar-left {
     min-width: 0;
-  }
-
-  .navbar-tagline {
-    margin-top: 0.15rem;
-    font-size: 0.56rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--shakr-text-muted);
-  }
-
-  .navbar-nav {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
-  }
-
-  .navbar-nav-link {
-    min-height: 2.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    border: 1px solid rgba(201, 136, 58, 0.32);
-    background: rgba(201, 136, 58, 0.08);
-    font-size: 0.58rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--shakr-text-muted);
-    text-decoration: none;
-    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-  }
-
-  .navbar-nav-link:hover {
-    color: var(--shakr-amber);
-    border-color: rgba(201, 136, 58, 0.55);
-    background: rgba(201, 136, 58, 0.14);
   }
 
   .navbar-right {
@@ -162,28 +137,6 @@
       font-size: 1.45rem;
     }
 
-    .navbar-tagline {
-      font-size: 0.6rem;
-    }
-
-    .navbar-nav {
-      grid-column: auto;
-      justify-self: center;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .navbar-nav-link {
-      min-height: 2.5rem;
-      padding: 0 1rem;
-      border: none;
-      background: transparent;
-      display: inline-flex;
-      justify-content: flex-start;
-    }
-
     .navbar-user-name {
       display: inline;
     }
@@ -201,10 +154,6 @@
 
     .navbar-logo {
       font-size: 1.6rem;
-    }
-
-    .navbar-nav {
-      gap: 1.25rem;
     }
   }
 }

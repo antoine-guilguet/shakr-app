@@ -9,12 +9,13 @@
 @import "./components/navbar.css";
 @import "./components/flash.css";
 @import "./components/auth.css";
-@import "./components/dashboard-ai.css";
 @import "./components/ai-recipe.css";
 @import "./components/recipe-detail.css";
+@import "./components/recipe-notes.css";
 @import "./components/recipes-index.css";
-@import "./components/voice-lab.css";
-@import "./components/voice-agent-fab.css";
+@import "./components/recipe-slider.css";
+@import "./components/voice-agent.css";
+@import "./components/voice-dock.css";
 @import "./components/recipe-form.css";
 
 /* Route-specific (marketing landing) */

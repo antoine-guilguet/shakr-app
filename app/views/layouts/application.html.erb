@@ -10,7 +10,6 @@
 
     <%= yield :head %>
 
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
@@ -25,7 +24,7 @@
     <div class="flash-container">
       <% flash.each do |type, message| %>
         <% next if message.blank? %>
-        <div class="flash <%= "flash-#{type}" %>">
+        <div class="flash flash-<%= type %>" data-controller="flash" data-turbo-temporary>
           <span><%= message %></span>
         </div>
       <% end %>
@@ -38,39 +37,5 @@
         <%= yield %>
       </main>
     <% end %>
-
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const flashes = document.querySelectorAll(".flash");
-
-        flashes.forEach((flash, index) => {
-          // Staggered entrance from the right
-          requestAnimationFrame(() => {
-            flash.classList.add("flash--visible");
-          });
-
-          const hideAfterMs = 3000 + index * 150;
-
-          setTimeout(() => {
-            flash.classList.remove("flash--visible");
-
-            const removeFlash = () => flash.remove();
-
-            if (flash instanceof HTMLElement) {
-              const onTransitionEnd = (event) => {
-                if (event.propertyName === "opacity") {
-                  flash.removeEventListener("transitionend", onTransitionEnd);
-                  removeFlash();
-                }
-              };
-
-              flash.addEventListener("transitionend", onTransitionEnd);
-            } else {
-              removeFlash();
-            }
-          }, hideAfterMs);
-        });
-      });
-    </script>
   </body>
 </html>

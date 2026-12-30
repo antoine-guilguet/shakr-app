@@ -2,10 +2,12 @@ import { Controller } from "@hotwired/stimulus"
 import { conversation } from "lib/conversation"
 
 const SWIPE_PX = 60
+// "45 ml Gin" → "45 ml", "Gin". Lines without a leading quantity are shown whole.
+const INGREDIENT = /^([\d.,/½¼¾⅓⅔–-]+(?:\s*(?:ml|cl|oz|dash(?:es)?|pieces?|tsp)(?=\s))?)\s+(.+)$/i
 
 // Shows the current conversation, one immersive screen at a time.
 export default class extends Controller {
-  static targets = ["screen", "actions", "mic", "status", "ingredients", "sheet", "sheetHint"]
+  static targets = ["screen", "actions", "mic", "status", "stage", "ingredients", "steps", "sheet", "sheetHint"]
   static values = { autostart: Boolean }
 
   connect() {
@@ -84,7 +86,7 @@ export default class extends Controller {
   // --- Ingredients sheet: swipe up to open, down to close
 
   openSheet() {
-    if (conversation.state.recipe && !this.sheetTarget.open) this.sheetTarget.showModal()
+    if (!this.sheetHintTarget.hidden && !this.sheetTarget.open) this.sheetTarget.showModal()
   }
 
   closeSheet() {
@@ -97,13 +99,16 @@ export default class extends Controller {
 
   touchStart(event) {
     this.touchY = event.touches[0].clientY
+    // Swiping up through a long list scrolls it.
+    const stage = this.stageTarget
+    this.scrollingStage = stage.contains(event.target) && stage.scrollHeight > stage.clientHeight
   }
 
   touchEnd(event) {
     const distance = event.changedTouches[0].clientY - this.touchY
     if (this.sheetTarget.open) {
       if (distance > SWIPE_PX && this.sheetTarget.scrollTop <= 0) this.closeSheet()
-    } else if (distance < -SWIPE_PX && window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) {
+    } else if (!this.scrollingStage && distance < -SWIPE_PX && window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) {
       this.openSheet()
     }
   }
@@ -127,17 +132,20 @@ export default class extends Controller {
       badge: recipe?.badge,
       description: recipe?.description,
       adjusted: recipe?.adjusted && "Adjusted for this time",
-      step: steps[step - 1],
-      nextStep: steps[step] && `Next: ${steps[step]}`,
       noteTitle: note?.saved ? "Note saved" : "Save this note?",
       noteBody: note?.body,
       noteRating: note?.rating && `${note.rating}/5`
     })
 
     this.ingredientsTargets.forEach((list) => {
-      list.replaceChildren(...(recipe?.ingredients || []).map((line) => this.build("li", { textContent: line })))
+      list.replaceChildren(...(recipe?.ingredients || []).map((line) => this.buildIngredient(line)))
     })
-    this.sheetHintTarget.hidden = !recipe || screen === "ingredients"
+    this.stepsTarget.replaceChildren(...steps.map((text, index) => {
+      const item = this.build("li", { className: "agent-step", textContent: text })
+      if (index === step - 1) item.setAttribute("aria-current", "step")
+      return item
+    }))
+    this.sheetHintTarget.hidden = !recipe || ["recipe", "ingredients"].includes(screen)
 
     this.actionsTarget.replaceChildren(...this.currentActions.map(({ label }, index) => {
       const button = this.build("button", { type: "button", className: "agent-action", textContent: label })
@@ -145,6 +153,32 @@ export default class extends Controller {
       button.dataset.voiceAgentIndexParam = index
       return button
     }))
+
+    this.scrollToCurrent()
+  }
+
+  // Only when the screen, the recipe or the step changes, so the user can look around in between.
+  scrollToCurrent() {
+    const { screen, recipe, step } = conversation.state
+    const position = [screen, recipe?.id ?? recipe?.name, screen === "step" && step].join("/")
+    if (position === this.position) return
+
+    const sameList = this.position?.startsWith("step/") && screen === "step"
+    this.position = position
+    const smooth = sameList && !matchMedia("(prefers-reduced-motion: reduce)").matches
+    const current = screen === "step" && this.stepsTarget.querySelector("[aria-current]")
+    if (current) current.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "instant" })
+    else this.stageTarget.scrollTop = 0
+  }
+
+  buildIngredient(line) {
+    const [, quantity = "", name = line] = line.match(INGREDIENT) || []
+    const item = this.build("li", { className: "agent-ingredient" })
+    item.append(
+      this.build("span", { className: "agent-ingredient-quantity", textContent: quantity }), " ",
+      this.build("span", { textContent: name })
+    )
+    return item
   }
 
   // Fills every [data-field] element, hiding the empty ones.

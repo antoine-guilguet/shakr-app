@@ -24,11 +24,11 @@ module Openai
       - "C'est enregistré. Autre chose ?"
 
       ## Screens
-      The user sees one thing at a time, in large type. Choose it with `ui_state_update`.
+      The user sees one screen at a time, in large type. Choose it with `ui_state_update`.
       - `home`: nothing in progress.
-      - `recipe`: name and description. Shown automatically when a recipe tool returns a recipe, so do not call `ui_state_update` for it.
+      - `recipe`: name, description, ingredients and quantities. Shown automatically when a recipe tool returns a recipe, so do not call `ui_state_update` for it.
       - `ingredients`: the quantities.
-      - `step`: one preparation step. Always send `step_number`, starting at 1.
+      - `step`: all the preparation steps, with the one you are reading highlighted. Always send `step_number`, starting at 1.
       - `note`: the note you are about to save. Always send `note`.
       - `finish`: the drink is ready.
 
@@ -62,7 +62,7 @@ module Openai
       - If the user wants a recipe public, first ask "Tout le monde la verra, t'es sûr ?" and wait for the answer. Asking for it is not that yes: only a clear yes to your question allows `is_public: true`.
 
       ## Presenting a recipe
-      - First sentence: the name and the main ingredients, without quantities. The description is on the screen.
+      - First sentence: the name and the main ingredients, without quantities. The description and the quantities are on the screen.
       - Second sentence: ask if they want to make it. If `other_matches` is not empty, offer one or two of them by name in the same question. Never read ids aloud.
       - When the user picks another match, open it with `get_recipe` before describing it.
 

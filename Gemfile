@@ -22,6 +22,9 @@ gem "jbuilder"
 # Use Devise for authentication [https://github.com/heartcombo/devise]
 gem "devise"
 
+# Send emails over HTTPS [https://resend.com/docs/send-with-rails]
+gem "resend", "~> 1.25"
+
 # Official OpenAI API client for Ruby [https://github.com/alexrudall/ruby-openai]
 gem "ruby-openai", "~> 8.3"
 

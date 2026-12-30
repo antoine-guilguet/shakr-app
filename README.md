@@ -31,6 +31,10 @@ Tests do not load it. In production, set the variables on the host, along with `
 | `OPENAI_TRANSCRIBE_MODEL` | `gpt-transcribe` |
 | `OPENAI_API_BASE` | `https://api.openai.com/v1` |
 | `DATABASE_URL` | production only |
+| `SIGNUP_CODE` | invitation code asked at sign-up. Without it, sign-up is closed in production and open elsewhere |
+| `RESEND_API_KEY` | production only, sends the password reset emails |
+| `MAILER_FROM` | `Shakr <onboarding@resend.dev>`, which only reaches the owner of the Resend account. Use a domain verified on Resend to reach everyone |
+| `APP_HOST` | host used in email links, defaults to Railway's `RAILWAY_PUBLIC_DOMAIN` |
 
 ## Code map
 

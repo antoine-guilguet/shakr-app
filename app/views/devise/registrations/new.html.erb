@@ -32,6 +32,13 @@
         <% end %>
       </div>
 
+      <% if signup_code_required? %>
+        <div class="auth-field">
+          <%= label_tag :signup_code, "Invitation code", class: "auth-label" %>
+          <%= text_field_tag :signup_code, params[:signup_code], required: true, autocomplete: "off", autocapitalize: "none", class: "auth-input" %>
+        </div>
+      <% end %>
+
       <div class="auth-actions">
         <%= f.submit "Create account", class: "auth-button" %>
       </div>

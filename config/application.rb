@@ -23,5 +23,8 @@ module ShakrApp
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Sender of every email. Resend's shared address only reaches the owner of the Resend account.
+    config.x.mailer_from = ENV["MAILER_FROM"].presence || "Shakr <onboarding@resend.dev>"
   end
 end

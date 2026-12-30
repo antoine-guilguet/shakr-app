@@ -2,6 +2,7 @@ require "test_helper"
 
 class Agent::ToolsControllerTest < ActionDispatch::IntegrationTest
   setup do
+    ActionController::Base.cache_store.clear
     @user = users(:one)
     @other_user = users(:two)
     sign_in @user
@@ -207,5 +208,19 @@ class Agent::ToolsControllerTest < ActionDispatch::IntegrationTest
     body = response.parsed_body
     assert_equal false, body["ok"]
     assert_equal "AI down", body["error"]
+  end
+
+  test "limits AI recipes without blocking the other tools" do
+    with_stubbed_recipe_generator(->(**) { { name: "Draft" } }) do
+      20.times { post agent_tool_path(name: "create_ai_recipe"), params: { prompt: "Sour" }, as: :json }
+      assert_response :success
+
+      post agent_tool_path(name: "create_ai_recipe"), params: { prompt: "Sour" }, as: :json
+      assert_response :too_many_requests
+      assert_match(/Too many recipes/, response.parsed_body["error"])
+    end
+
+    post agent_tool_path(name: "recipes_search"), params: { query: "negroni" }, as: :json
+    assert_response :success
   end
 end

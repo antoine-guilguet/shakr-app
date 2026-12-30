@@ -2,6 +2,11 @@ module Agent
   class ToolsController < ApplicationController
     before_action :authenticate_user!
 
+    # The only tool that spends OpenAI credit on our side.
+    rate_limit to: 20, within: 1.hour, by: -> { current_user.id }, if: -> { params[:name] == "create_ai_recipe" }, with: -> {
+      render json: { error: "Too many recipes created this hour. Try again later." }, status: :too_many_requests
+    }
+
     def create
       tool_name = params[:name].to_s
       tool = ToolRegistry.default.fetch(tool_name)

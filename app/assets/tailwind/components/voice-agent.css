@@ -176,11 +176,12 @@
     fill: currentColor;
   }
 
-  .agent-mic:not([data-phase="idle"], [data-phase="error"]) .agent-mic-stop {
+  /* The square ends the conversation. While Shakr answers, a tap opens the microphone instead. */
+  .agent-mic:is([data-phase="connecting"], [data-phase="listening"]) .agent-mic-stop {
     display: block;
   }
 
-  .agent-mic:not([data-phase="idle"], [data-phase="error"]) .agent-mic-talk {
+  .agent-mic:is([data-phase="connecting"], [data-phase="listening"]) .agent-mic-talk {
     display: none;
   }
 

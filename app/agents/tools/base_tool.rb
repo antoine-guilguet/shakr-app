@@ -32,6 +32,15 @@ module Tools
 
     private
 
+    # Read by the model right before it answers: it forgets to confirm when only its instructions say so.
+    def confirm_first(what)
+      "Start your next reply by telling the user that #{what}, in a few words. Then continue."
+    end
+
+    def visibility_of(recipe)
+      recipe.is_public? ? "public, visible to everyone" : "private"
+    end
+
     # Full recipe payload rendered by the voice UI card.
     def recipe_card_payload(recipe)
       {

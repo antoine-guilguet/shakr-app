@@ -4,6 +4,7 @@ module Tools
 
     def description
       "Save the user's private note or feedback on an existing recipe they can see. " \
+        "Only call it once you have read the note back and the user said yes to it in a later message. " \
         "Use recipe_id from a recent recipes_search, get_recipe, save_recipe or update_recipe result."
     end
 
@@ -41,7 +42,8 @@ module Tools
       {
         ok: true,
         note: { id: note.id, body: note.body, rating: note.rating },
-        recipe: { id: recipe.id, name: recipe.name, url: recipe_url_path(recipe) }
+        recipe: { id: recipe.id, name: recipe.name, url: recipe_url_path(recipe) },
+        next: confirm_first("the note is saved")
       }
     end
   end

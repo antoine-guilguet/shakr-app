@@ -21,8 +21,8 @@ module Tools
           **SaveRecipeTool::RECIPE_PROPERTIES.deep_merge(
             ingredients: { description: "Full list of ingredients for the recipe." },
             is_public: {
-              description: "Whether this recipe should be public (only applies when updating your own recipe; " \
-                "forked copies default to private unless you set this to true)."
+              description: "Leave out to keep the current visibility (a new copy is private). Set it to true only after " \
+                "the user said yes to: everyone will see it, are you sure? Set it to false when they want it private."
             }
           )
         },
@@ -36,7 +36,10 @@ module Tools
       {
         ok: true,
         forked: result.forked,
-        recipe: recipe_card_payload(result.recipe)
+        recipe: recipe_card_payload(result.recipe),
+        next: confirm_first(
+          "#{result.forked ? "their own copy" : "the change"} is saved (the recipe is #{visibility_of(result.recipe)})"
+        )
       }
     rescue Recipes::CreateFromAgent::ValidationError => e
       {

@@ -28,16 +28,18 @@ class RecipeGenerator
     - Use only these units for ingredients: "ml", "cl", "oz", "dash", "piece", "tsp".
     - Prefer metric units ("ml" or "cl") unless the user explicitly asks for something else.
     - Provide 3–8 ingredients and 3–8 steps.
+    - Write every value in English, even if the request is in another language ("citron vert" becomes "lime juice").
+      Keep brand names and the established names of classic cocktails as they are.
+    - Name the cocktail after its flavors or its style, never after a person who asked for it.
     - Tags should be short descriptors like "sour", "citrus", "gin", "tropical".
   PROMPT
 
-  def self.call(prompt:, user:)
-    new(prompt:, user:).call
+  def self.call(prompt:)
+    new(prompt:).call
   end
 
-  def initialize(prompt:, user:)
+  def initialize(prompt:)
     @prompt = prompt.to_s.strip
-    @user = user
   end
 
   def call
@@ -68,7 +70,7 @@ class RecipeGenerator
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: build_user_content }
+          { role: "user", content: "Create a cocktail recipe based on this request:\n\n#{@prompt}" }
         ]
       }
     )
@@ -93,15 +95,6 @@ class RecipeGenerator
 
     Rails.logger.error("[RecipeGenerator] OPENAI_API_KEY is not set")
     raise Error, "AI is not configured yet. Please contact support."
-  end
-
-  def build_user_content
-    base = +"Create a cocktail recipe based on this request:\n\n"
-    base << @prompt
-    if @user&.respond_to?(:first_name) && @user.first_name.present?
-      base << "\n\nThe recipe is for a person named #{@user.first_name}."
-    end
-    base
   end
 
   def parse_response(chat_response)

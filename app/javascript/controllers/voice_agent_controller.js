@@ -24,7 +24,8 @@ export default class extends Controller {
   }
 
   toggle() {
-    if (conversation.live) conversation.end()
+    if (conversation.interruptible) conversation.interrupt()
+    else if (conversation.live) conversation.end()
     else conversation.start()
   }
 
@@ -110,12 +111,12 @@ export default class extends Controller {
   // --- Rendering
 
   render() {
-    const { live, phase, status, state, steps } = conversation
+    const { live, interruptible, phase, status, state, steps } = conversation
     const { screen, recipe, step, note, heard } = state
     this.element.dataset.screen = screen
     this.micTarget.dataset.phase = phase
-    this.micTarget.setAttribute("aria-label", live ? "End conversation" : "Talk to Shakr")
-    this.statusTarget.textContent = status
+    this.micTarget.setAttribute("aria-label", interruptible ? "Interrupt Shakr" : live ? "End conversation" : "Talk to Shakr")
+    this.statusTarget.textContent = phase === "speaking" ? "Tap to interrupt" : status
     this.screenTargets.forEach((section) => { section.hidden = section.dataset.screen !== screen })
 
     this.fill({

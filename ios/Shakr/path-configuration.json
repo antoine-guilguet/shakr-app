@@ -1,0 +1,15 @@
+{
+  "settings": {},
+  "rules": [
+    {
+      "patterns": [".*"],
+      "properties": { "pull_to_refresh_enabled": false },
+      "comment": "Reloading the page would cut off the current conversation."
+    },
+    {
+      "patterns": ["^/$"],
+      "properties": { "presentation": "replace_root" },
+      "comment": "Home starts a new stack, for instance after signing in or out."
+    }
+  ]
+}

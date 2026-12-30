@@ -38,6 +38,7 @@
 
 # Ignore CI service files.
 /.github
+/ios/
 
 # Ignore Kamal files.
 /config/deploy*.yml

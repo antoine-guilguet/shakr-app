@@ -44,14 +44,15 @@ module Tools
       },
       is_public: {
         type: "boolean",
-        description: "Whether this recipe should be public."
+        description: "Leave out to keep the recipe private. Set it to true only after the user said yes to: " \
+          "everyone will see it, are you sure?"
       }
     }.freeze
 
     def name = "save_recipe"
 
     def description
-      "Save the final recipe to the user's collection in the database."
+      "Save the final recipe to the user's collection in the database. Call it as soon as the user asks to save."
     end
 
     def parameters_schema
@@ -73,7 +74,8 @@ module Tools
           name: recipe.name,
           is_public: recipe.is_public?,
           url: recipe_url_path(recipe)
-        }
+        },
+        next: confirm_first("the recipe is saved (it is #{visibility_of(recipe)})")
       }
     rescue Recipes::CreateFromAgent::ValidationError => e
       {

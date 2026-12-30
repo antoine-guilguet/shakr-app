@@ -1,6 +1,10 @@
 module Tools
   class RecipesSearchTool < BaseTool
     VISIBILITIES = %w[any public private].freeze
+    # The model follows this here, but ignores the same rule in its instructions.
+    NOTHING_FOUND = "No recipe matches. If your query was a translation of what the user said, search once more with " \
+      "their own words. Otherwise your next reply must tell the user, and ask if they want you to create one. " \
+      "Do not call create_ai_recipe before they say yes."
 
     def name = "recipes_search"
 
@@ -37,7 +41,7 @@ module Tools
         relation: recipes_for(user:, visibility: input["visibility"].to_s.strip.downcase),
         query: Recipes::QueryNormalizer.call(query)
       )
-      return { found: false } unless best
+      return { found: false, next: NOTHING_FOUND } unless best
 
       {
         found: true,

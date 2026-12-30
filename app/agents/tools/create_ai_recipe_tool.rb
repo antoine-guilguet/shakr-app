@@ -3,7 +3,8 @@ module Tools
     def name = "create_ai_recipe"
 
     def description
-      "Generate a draft cocktail recipe based on the user's requirements (does not save to DB)."
+      "Generate a draft cocktail recipe based on the user's requirements (does not save to DB). " \
+        "Only call it when the user asked for something new, or accepted your offer to create one."
     end
 
     def parameters_schema
@@ -24,7 +25,7 @@ module Tools
       prompt = input.fetch("prompt", "").to_s.strip
       raise Error, "prompt is required" if prompt.blank?
 
-      attributes = RecipeGenerator.call(prompt:, user:)
+      attributes = RecipeGenerator.call(prompt:)
 
       {
         ok: true,

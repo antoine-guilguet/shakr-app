@@ -23,8 +23,17 @@ class Openai::RealtimeClientSecretTest < ActiveSupport::TestCase
   test "speaks and transcribes French" do
     session = captured_session
 
-    assert_equal "fr", session.dig(:audio, :input, :transcription, :language)
+    assert_equal({ model: "gpt-transcribe", languages: [ "fr" ] }, session.dig(:audio, :input, :transcription))
     assert_includes session[:instructions], "Always speak French"
+  end
+
+  test "names the language the way an older transcription model expects" do
+    original_model = ENV["OPENAI_TRANSCRIBE_MODEL"]
+    ENV["OPENAI_TRANSCRIBE_MODEL"] = "whisper-1"
+
+    assert_equal({ model: "whisper-1", language: "fr" }, captured_session.dig(:audio, :input, :transcription))
+  ensure
+    ENV["OPENAI_TRANSCRIBE_MODEL"] = original_model
   end
 
   test "leaves answers to the browser, so noise cannot trigger them" do

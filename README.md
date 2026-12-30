@@ -28,7 +28,7 @@ Tests do not load it. In production, set the variables on the host, along with `
 | `OPENAI_API_KEY` | required for AI features |
 | `OPENAI_MODEL` | `gpt-5.1` |
 | `OPENAI_REALTIME_MODEL` | `gpt-realtime` |
-| `OPENAI_TRANSCRIBE_MODEL` | `gpt-4o-mini-transcribe` |
+| `OPENAI_TRANSCRIBE_MODEL` | `gpt-transcribe` |
 | `OPENAI_API_BASE` | `https://api.openai.com/v1` |
 | `DATABASE_URL` | production only |
 

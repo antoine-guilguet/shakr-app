@@ -147,6 +147,17 @@ class Agent::ToolsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Pisco Sour", body.dig("recipe", "name")
   end
 
+  test "save_recipe keeps the recipe private and tells the agent to confirm" do
+    post agent_tool_path(name: "save_recipe"),
+      params: { name: "House Sour", ingredients: [ { name: "Gin", quantity: 5, unit: "cl" } ], steps: [ "Shake" ] },
+      as: :json
+
+    assert_response :success
+    body = response.parsed_body
+    assert_equal false, body.dig("recipe", "is_public")
+    assert_includes body["next"], "the recipe is saved (it is private)"
+  end
+
   test "create_ai_recipe returns a draft recipe for a valid prompt" do
     fake_attributes = {
       name: "Draft Daiquiri",

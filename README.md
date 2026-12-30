@@ -41,6 +41,15 @@ Tests do not load it. In production, set the variables on the host, along with `
 - `app/javascript/controllers/voice_agent_controller.js`: immersive screens, one per moment
 - `app/javascript/controllers/voice_dock_controller.js`: microphone shown in the recipe book
 
+## iOS app
+
+`ios/Shakr.xcodeproj` is a Hotwire Native app that shows the production site. Changes to the pages reach it
+without a new build. To use a local server, set `SHAKR_URL` to `http://localhost:3000/` in the Xcode scheme
+(simulator, debug builds only).
+
+All pages share one web view, because a voice conversation lives in the page's JavaScript. Adding native tabs or
+modals would cut it off.
+
 ## Checks
 
 ```sh

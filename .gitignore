@@ -39,3 +39,6 @@
 
 # Ignore seeds.rb
 /db/seeds.rb
+# Xcode
+/ios/build/
+xcuserdata/

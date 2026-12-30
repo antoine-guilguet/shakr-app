@@ -14,7 +14,7 @@
     <span data-field="progress"></span>
   </header>
 
-  <div class="agent-stage">
+  <div class="agent-stage" data-voice-agent-target="stage">
     <section class="agent-screen" data-voice-agent-target="screen" data-screen="home">
       <h1 class="agent-title">What are we <em>shaking</em> tonight?</h1>
     </section>
@@ -23,6 +23,8 @@
       <span class="agent-badge" data-field="badge"></span>
       <h1 class="agent-title" data-field="name"></h1>
       <p class="agent-support" data-field="description"></p>
+      <ul class="agent-ingredients" data-voice-agent-target="ingredients" aria-label="Ingredients"></ul>
+      <p class="agent-support" data-field="adjusted"></p>
     </section>
 
     <section class="agent-screen" data-voice-agent-target="screen" data-screen="ingredients" hidden>
@@ -32,8 +34,8 @@
     </section>
 
     <section class="agent-screen" data-voice-agent-target="screen" data-screen="step" hidden>
-      <h1 class="agent-title agent-title--step" data-field="step"></h1>
-      <p class="agent-support" data-field="nextStep"></p>
+      <h1 class="sr-only">Steps</h1>
+      <ol class="agent-steps" data-voice-agent-target="steps"></ol>
     </section>
 
     <section class="agent-screen" data-voice-agent-target="screen" data-screen="note" hidden>

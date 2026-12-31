@@ -7,6 +7,10 @@ const STATUS = {
   thinking: "Thinking…",
   speaking: "Speaking…"
 }
+const REMOVE_ACTIONS = [
+  { label: "Retirer", utterance: "Yes, remove this recipe permanently" },
+  { label: "Garder", utterance: "No, keep this recipe", run: () => conversation.update({ actions: null }) }
+]
 const NEEDS_RECIPE = ["recipe", "ingredients", "step"]
 const SURFACES = '[data-controller~="voice-agent"], [data-controller~="voice-dock"]'
 
@@ -105,6 +109,12 @@ class Conversation extends EventTarget {
     this.viewing = recipeId
   }
 
+  // The user removed this recipe with the button, not by voice.
+  forget(recipeId) {
+    if (this.state.recipe?.id === recipeId) this.update(initialState())
+    this.session?.addMessage(`(From the app, no need to answer) I removed recipe id ${recipeId}. It no longer exists.`)
+  }
+
   enterAgent({ autostart }) {
     if (!this.live && autostart) this.start()
     else if (this.viewing && this.state.recipe) this.session?.addMessage(this.screenContext())
@@ -154,6 +164,10 @@ class Conversation extends EventTarget {
       return this.showing({ ...recipe, ingredients, steps_preview: recipe.steps, badge: "Draft", draft: true })
     } else if (name === "save_recipe" && result.ok) {
       return { recipe: { ...this.state.recipe, ...recipe, badge: "Saved", draft: false } }
+    } else if (name === "remove_recipe" && result.needs_confirmation) {
+      return { ...this.showing({ ...recipe, badge: recipe.is_public ? "Public" : "Yours" }), actions: REMOVE_ACTIONS }
+    } else if (name === "remove_recipe" && result.ok) {
+      return { screen: "home", recipe: null, step: 1, note: null }
     } else if (name === "add_recipe_note" && result.ok) {
       return { screen: "note", note: { ...result.note, saved: true } }
     } else if (name === "ui_state_update" && result.ok) {
@@ -178,6 +192,11 @@ class Conversation extends EventTarget {
 }
 
 export const conversation = new Conversation()
+
+document.addEventListener("turbo:submit-end", ({ target, detail }) => {
+  const recipeId = Number(target.dataset.removesRecipe)
+  if (recipeId && detail.success) conversation.forget(recipeId)
+})
 
 // Never keep listening on a page that doesn't show the microphone (sign-out, forms, account).
 document.addEventListener("turbo:load", () => {

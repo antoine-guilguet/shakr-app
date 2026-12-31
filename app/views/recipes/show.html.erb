@@ -18,14 +18,11 @@
       <% if user_signed_in? && @recipe.user_id == current_user.id %>
         <div class="recipes-show-actions">
           <%= link_to "Edit", edit_recipe_path(@recipe), class: "btn-secondary" %>
-          <%= link_to "Delete",
-            recipe_path(@recipe),
-            method: :delete,
-            data: {
-              turbo_method: :delete,
-              turbo_confirm: "Are you sure you want to delete this recipe?"
-            },
-            class: "btn-secondary hidden recipes-action-danger" %>
+          <%= button_to "Retirer",
+                recipe_path(@recipe),
+                method: :delete,
+                class: "btn-secondary recipes-action-danger",
+                form: { data: { turbo_confirm: remove_recipe_confirmation(@recipe), removes_recipe: @recipe.id } } %>
         </div>
       <% end %>
     </div>

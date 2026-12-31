@@ -4,4 +4,9 @@ module ApplicationHelper
     active = current == value ? " #{base}--active" : ""
     "#{base}#{active}"
   end
+
+  def remove_recipe_confirmation(recipe)
+    everyone = "Elle est publique : plus personne ne la verra." if recipe.is_public?
+    [ "Retirer cette recette ? Elle sera supprimée définitivement, avec ses notes.", everyone ].compact.join(" ")
+  end
 end

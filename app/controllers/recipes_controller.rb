@@ -54,7 +54,7 @@ class RecipesController < ApplicationController
 
   def destroy
     @recipe.destroy
-    redirect_to recipes_path, notice: "Recipe deleted successfully."
+    redirect_to recipes_path, notice: "Recette retirée.", status: :see_other
   end
 
   private

@@ -13,7 +13,7 @@
     align-items: center;
   }
 
-  .recipes-show-actions a {
+  .recipes-show-actions :is(a, button) {
     min-height: 2.75rem;
     display: inline-flex;
     align-items: center;
@@ -27,10 +27,15 @@
     text-transform: uppercase;
     color: var(--shakr-amber);
     text-decoration: none;
+    cursor: pointer;
   }
 
-  .recipes-show-actions a:hover {
+  .recipes-show-actions :is(a, button):hover {
     text-decoration: underline;
+  }
+
+  .recipes-show-actions form {
+    display: flex;
   }
 
   .recipes-action-danger {
@@ -92,7 +97,7 @@
       gap: 1.2rem;
     }
 
-    .recipes-show-actions a {
+    .recipes-show-actions :is(a, button) {
       min-height: auto;
       padding: 0;
       border: none;

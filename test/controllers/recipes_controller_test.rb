@@ -83,6 +83,18 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to recipes_path
   end
 
+  test "only the owner sees the remove button, which asks for confirmation" do
+    recipes(:one).update!(is_public: true)
+
+    get recipe_path(recipes(:one))
+    assert_select "form[data-turbo-confirm*='publique'] button:not(.hidden)", "Retirer"
+
+    sign_in users(:two)
+    get recipe_path(recipes(:one))
+    assert_response :success
+    assert_select "button", text: "Retirer", count: 0
+  end
+
   test "user cannot destroy another users recipe" do
     recipe = recipes(:two)
 
